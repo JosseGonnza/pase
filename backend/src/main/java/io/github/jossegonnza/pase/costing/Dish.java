@@ -15,6 +15,9 @@ public class Dish {
     private BigDecimal targetFoodCost;
 
     public Dish(String name, BigDecimal salePrice) {
+        if (salePrice.signum() <= 0) {
+            throw new IllegalArgumentException("Sale price must be greater than 0");
+        }
         this.name = name;
         this.salePrice = salePrice;
     }
