@@ -41,6 +41,14 @@ class AuthApiTest extends ApiTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void rejectsALoginWithoutACsrfToken() throws Exception {
+        mvc.perform(post("/api/auth/login")
+                        .param("username", "chef@brunch.club")
+                        .param("password", "correct horse battery staple"))
+                .andExpect(status().isForbidden());
+    }
+
     @ParameterizedTest
     @CsvSource({
             "chef@brunch.club, wrong password",
