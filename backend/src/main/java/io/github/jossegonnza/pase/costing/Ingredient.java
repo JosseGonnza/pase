@@ -43,9 +43,7 @@ public class Ingredient extends Component {
         if (packCount.signum() <= 0 || packSize.signum() <= 0) {
             throw new IllegalArgumentException("Pack count and pack size must be greater than 0");
         }
-        if (purchasePrice.signum() < 0) {
-            throw new IllegalArgumentException("Purchase price cannot be negative");
-        }
+        requireNonNegative(purchasePrice);
         if (yieldPercent.signum() <= 0 || yieldPercent.compareTo(HUNDRED) > 0) {
             throw new IllegalArgumentException("Yield must be greater than 0 and at most 100");
         }
@@ -67,7 +65,14 @@ public class Ingredient extends Component {
     }
 
     public void changePurchasePrice(BigDecimal purchasePrice) {
+        requireNonNegative(purchasePrice);
         this.purchasePrice = purchasePrice;
+    }
+
+    private static void requireNonNegative(BigDecimal purchasePrice) {
+        if (purchasePrice.signum() < 0) {
+            throw new IllegalArgumentException("Purchase price cannot be negative");
+        }
     }
 
     public void addAllergen(Allergen allergen) {
