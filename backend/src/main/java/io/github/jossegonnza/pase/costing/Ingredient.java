@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.Optional;
 import java.util.Set;
 
 @Entity
@@ -27,6 +28,7 @@ public class Ingredient extends Component {
     private BigDecimal packSize;
     private BigDecimal purchasePrice;
     private BigDecimal yieldPercent;
+    private String emoji;
 
     @ElementCollection
     @CollectionTable(name = "ingredient_allergens", joinColumns = @JoinColumn(name = "ingredient_id"))
@@ -73,6 +75,14 @@ public class Ingredient extends Component {
         if (purchasePrice.signum() < 0) {
             throw new IllegalArgumentException("Purchase price cannot be negative");
         }
+    }
+
+    public void chooseEmoji(String emoji) {
+        this.emoji = emoji;
+    }
+
+    public Optional<String> getEmoji() {
+        return Optional.ofNullable(emoji);
     }
 
     public void addAllergen(Allergen allergen) {
