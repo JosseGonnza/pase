@@ -8,6 +8,7 @@ public class DishLine {
     private final Component component;
     private final BigDecimal quantity;
     private boolean removable;
+    private Component substitute;
 
     public DishLine(Component component, BigDecimal quantity) {
         if (quantity.signum() <= 0) {
@@ -34,9 +35,11 @@ public class DishLine {
     }
 
     public void setSubstitute(Component substitute, BigDecimal substituteQuantity) {
+        this.substitute = substitute;
     }
 
     public Optional<BigDecimal> substituteCost() {
-        return Optional.empty();
+        return Optional.ofNullable(substitute)
+                .map(sub -> sub.costPerBaseUnit().multiply(quantity));
     }
 }
