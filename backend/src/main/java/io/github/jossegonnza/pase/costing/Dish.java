@@ -20,6 +20,8 @@ public class Dish {
     }
 
     public BigDecimal costPerPortion() {
-        return BigDecimal.ZERO;
+        return lines.stream()
+                .map(DishLine::cost)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }
