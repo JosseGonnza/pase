@@ -10,9 +10,11 @@ import java.util.List;
 public class IngredientService {
 
     private final IngredientRepository ingredients;
+    private final ComponentRepository components;
 
-    public IngredientService(IngredientRepository ingredients) {
+    public IngredientService(IngredientRepository ingredients, ComponentRepository components) {
         this.ingredients = ingredients;
+        this.components = components;
     }
 
     @Transactional(readOnly = true)
@@ -22,6 +24,10 @@ public class IngredientService {
 
     @Transactional
     public IngredientSummary create(NewIngredient request) {
-        return IngredientSummary.from(ingredients.save(request.toIngredient()));
+        Ingredient ingredient = request.toIngredient();
+        if (components.existsByNameIgnoreCase(ingredient.getName())) {
+            throw new DuplicateNameException(ingredient.getName());
+        }
+        return IngredientSummary.from(ingredients.save(ingredient));
     }
 }
