@@ -12,11 +12,14 @@ public class Dish {
 
     private static final BigDecimal HUNDRED = new BigDecimal("100");
 
+    private Long id;
+    private Long restaurantId;
     private String name;
     private BigDecimal salePrice;
     private List<DishLine> lines = new ArrayList<>();
     private BigDecimal targetFoodCost;
     private boolean published;
+    private Category category;
 
     protected Dish() {
     }
@@ -29,11 +32,23 @@ public class Dish {
         this.salePrice = salePrice;
     }
 
+    public Category getCategory() {
+        return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
+    }
+
     public void setTargetFoodCost(BigDecimal targetFoodCost) {
         if (targetFoodCost != null && (targetFoodCost.signum() <= 0 || targetFoodCost.compareTo(HUNDRED) > 0)) {
             throw new IllegalArgumentException("Target food cost must be greater than 0 and at most 100");
         }
         this.targetFoodCost = targetFoodCost;
+    }
+
+    public Long getId() {
+        return id;
     }
 
     public DishLine addLine(Component component, BigDecimal quantity) {
@@ -55,6 +70,10 @@ public class Dish {
 
     public boolean isPublished() {
         return published;
+    }
+
+    public List<DishLine> getLines() {
+        return Collections.unmodifiableList(lines);
     }
 
     public BigDecimal costPerPortion() {
