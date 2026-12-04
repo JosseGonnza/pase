@@ -1,0 +1,81 @@
+package io.github.jossegonnza.pase.costing;
+
+import com.jayway.jsonpath.JsonPath;
+import io.github.jossegonnza.pase.support.ApiTest;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
+
+import java.math.BigDecimal;
+
+import static org.hamcrest.Matchers.contains;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+class PreparationApiTest extends ApiTest {
+
+    @Autowired
+    private IngredientRepository ingredients;
+
+    private long oil;
+    private long egg;
+    private long tuna;
+    private long lentils;
+
+    @BeforeEach
+    void createPantries() {
+        long brunchClub = insertRestaurant("Brunch Club", "brunch-club", "10", "30");
+        insertUser(brunchClub, "chef@brunch.club", "brunch secret");
+        oil = inRestaurant(brunchClub, () -> ingredients.save(new Ingredient("Sunflower oil", BaseUnit.ML,
+                BigDecimal.ONE, new BigDecimal("1000"), new BigDecimal("2.50"), new BigDecimal("100"))).getId());
+        egg = inRestaurant(brunchClub, () -> {
+            Ingredient egg = new Ingredient("Egg", BaseUnit.UNIT,
+                    new BigDecimal("30"), BigDecimal.ONE, new BigDecimal("7.50"), new BigDecimal("100"));
+            egg.addAllergen(Allergen.EGGS);
+            return ingredients.save(egg).getId();
+        });
+        tuna = inRestaurant(brunchClub, () -> {
+            Ingredient tuna = new Ingredient("Canned tuna", BaseUnit.G,
+                    BigDecimal.ONE, new BigDecimal("900"), new BigDecimal("9.00"), new BigDecimal("100"));
+            tuna.addAllergen(Allergen.FISH);
+            return ingredients.save(tuna).getId();
+        });
+        long menuHouse = insertRestaurant("Menu House", "menu-house", "10", "32");
+        lentils = inRestaurant(menuHouse, () -> ingredients.save(new Ingredient("Lentils", BaseUnit.G,
+                BigDecimal.ONE, new BigDecimal("1000"), new BigDecimal("3.00"), new BigDecimal("100"))).getId());
+    }
+
+    @Test
+    void createsAPreparationFromIngredients() throws Exception {
+        createMayonnaise()
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Mayonnaise"))
+                .andExpect(jsonPath("$.yieldQuantity").value(250))
+                .andExpect(jsonPath("$.method").value("Emulsify the oil slowly into the egg."))
+                .andExpect(jsonPath("$.costPerBaseUnit").value(0.004))
+                .andExpect(jsonPath("$.allergens", contains("EGGS")))
+                .andExpect(jsonPath("$.lines[*].name", contains("Sunflower oil", "Egg")))
+                .andExpect(jsonPath("$.lines[1].type").value("INGREDIENT"))
+                .andExpect(jsonPath("$.lines[1].baseUnit").value("UNIT"))
+                .andExpect(jsonPath("$.lines[1].quantity").value(2))
+                .andExpect(jsonPath("$.lines[1].cost").value(0.5));
+    }
+
+    private ResultActions createMayonnaise() throws Exception {
+        return mvc.perform(post("/api/preparations").with(signedIn("chef@brunch.club", "brunch secret"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"name": "Mayonnaise", "baseUnit": "G", "yieldQuantity": 250,
+                         "method": "Emulsify the oil slowly into the egg.",
+                         "lines": [{"componentId": %d, "quantity": 200}, {"componentId": %d, "quantity": 2}]}
+                        """.formatted(oil, egg)));
+    }
+
+    private long idOf(ResultActions created) throws Exception {
+        return ((Number) JsonPath.read(
+                created.andReturn().getResponse().getContentAsString(), "$.id")).longValue();
+    }
+}
