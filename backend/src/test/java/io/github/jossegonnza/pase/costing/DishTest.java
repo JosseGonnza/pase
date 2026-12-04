@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 class DishTest {
 
@@ -243,6 +244,19 @@ class DishTest {
 
         assertThat(toast.getLines()).isEmpty();
         assertThat(toast.isPublished()).isFalse();
+    }
+
+    @Test
+    void changingTheSalePriceChangesTheFoodCost() {
+        Dish toast = avocadoToast();
+
+        toast.rename("Avocado toast");
+        toast.describe("Sourdough, smashed avocado, fried egg and crispy bacon.");
+        toast.changeSalePrice(new BigDecimal("13.20"));
+
+        assertThat(toast.getName()).isEqualTo("Avocado toast");
+        assertThat(toast.getDescription()).contains("Sourdough, smashed avocado, fried egg and crispy bacon.");
+        assertThat(toast.foodCostPercent(settings)).isCloseTo(new BigDecimal("18.33"), within(new BigDecimal("0.01")));
     }
 
     private Dish avocadoToast() {
