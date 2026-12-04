@@ -20,6 +20,10 @@ public class PreparationLine {
         return component.costPerBaseUnit().multiply(quantity);
     }
 
+    public boolean contains(Component other) {
+        return component == other || component.contains(other);
+    }
+
     public Set<Allergen> allergens() {
         return component.allergens();
     }

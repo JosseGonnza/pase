@@ -16,4 +16,8 @@ public abstract class Component {
     public abstract BigDecimal costPerBaseUnit();
 
     public abstract Set<Allergen> allergens();
+
+    public boolean contains(Component other) {
+        return false;
+    }
 }

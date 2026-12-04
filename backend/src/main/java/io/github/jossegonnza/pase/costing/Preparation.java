@@ -25,7 +25,7 @@ public class Preparation extends Component {
     }
 
     public void addLine(Component component, BigDecimal quantity) {
-        if (component == this) {
+        if (component == this || component.contains(this)) {
             throw new IllegalArgumentException("A preparation cannot contain itself");
         }
         lines.add(new PreparationLine(component, quantity));
@@ -37,6 +37,11 @@ public class Preparation extends Component {
                 .map(PreparationLine::cost)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         return linesCost.divide(yieldQuantity, MathContext.DECIMAL64);
+    }
+
+    @Override
+    public boolean contains(Component other) {
+        return lines.stream().anyMatch(line -> line.contains(other));
     }
 
     @Override
