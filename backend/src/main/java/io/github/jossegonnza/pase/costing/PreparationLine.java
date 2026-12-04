@@ -1,0 +1,18 @@
+package io.github.jossegonnza.pase.costing;
+
+import java.math.BigDecimal;
+
+public class PreparationLine {
+
+    private final Component component;
+    private final BigDecimal quantity;
+
+    public PreparationLine(Component component, BigDecimal quantity) {
+        this.component = component;
+        this.quantity = quantity;
+    }
+
+    public BigDecimal cost() {
+        return component.costPerBaseUnit().multiply(quantity);
+    }
+}

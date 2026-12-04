@@ -1,0 +1,25 @@
+package io.github.jossegonnza.pase.costing;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Preparation extends Component {
+
+    private final BigDecimal yieldQuantity;
+    private final List<PreparationLine> lines = new ArrayList<>();
+
+    public Preparation(String name, BaseUnit baseUnit, BigDecimal yieldQuantity) {
+        super(name, baseUnit);
+        this.yieldQuantity = yieldQuantity;
+    }
+
+    public void addLine(Component component, BigDecimal quantity) {
+        lines.add(new PreparationLine(component, quantity));
+    }
+
+    @Override
+    public BigDecimal costPerBaseUnit() {
+        return BigDecimal.ZERO;
+    }
+}
