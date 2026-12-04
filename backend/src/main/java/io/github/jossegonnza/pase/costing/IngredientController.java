@@ -20,4 +20,9 @@ public class IngredientController {
     public List<IngredientSummary> list() {
         return ingredients.list();
     }
+
+    @GetMapping("/emojis")
+    public List<EmojiFamilyView> emojis() {
+        return EmojiFamilyView.all();
+    }
 }
