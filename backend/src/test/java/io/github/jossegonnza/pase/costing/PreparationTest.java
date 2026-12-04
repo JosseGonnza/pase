@@ -149,4 +149,16 @@ class PreparationTest {
         assertThat(mayonnaise.getLines()).extracting(PreparationLine::getComponent).containsExactly(egg, oil, lemon);
         assertThat(mayonnaise.costPerBaseUnit()).isEqualByComparingTo(new BigDecimal("0.00328"));
     }
+
+    @Test
+    void rejectsTheSameComponentTwiceInOneRecipe() {
+        Ingredient oil = new Ingredient("Sunflower oil", BaseUnit.ML,
+                new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("2.50"), new BigDecimal("100"));
+        Preparation mayonnaise = new Preparation("Mayonnaise", BaseUnit.G, new BigDecimal("250"));
+
+        assertThatThrownBy(() -> mayonnaise.replaceLines(List.of(
+                new RecipeLine(oil, new BigDecimal("200")),
+                new RecipeLine(oil, new BigDecimal("20")))))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }
