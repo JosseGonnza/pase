@@ -1,7 +1,6 @@
 package io.github.jossegonnza.pase.costing;
 
-import io.github.jossegonnza.pase.restaurant.RestaurantRepository;
-import io.github.jossegonnza.pase.tenancy.TenantContext;
+import io.github.jossegonnza.pase.restaurant.CurrentRestaurant;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,14 +13,14 @@ public class IngredientService {
     private final IngredientRepository ingredients;
     private final ComponentRepository components;
     private final DishRepository dishes;
-    private final RestaurantRepository restaurants;
+    private final CurrentRestaurant restaurant;
 
     public IngredientService(IngredientRepository ingredients, ComponentRepository components,
-                             DishRepository dishes, RestaurantRepository restaurants) {
+                             DishRepository dishes, CurrentRestaurant restaurant) {
         this.ingredients = ingredients;
         this.components = components;
         this.dishes = dishes;
-        this.restaurants = restaurants;
+        this.restaurant = restaurant;
     }
 
     @Transactional(readOnly = true)
@@ -52,7 +51,7 @@ public class IngredientService {
     public PriceChangeResult changePrice(long id, PriceChange change) {
         Ingredient ingredient = find(id);
         ingredient.changePurchasePrice(change.purchasePrice());
-        RestaurantSettings settings = restaurants.findById(TenantContext.get()).orElseThrow().settings();
+        RestaurantSettings settings = restaurant.settings();
         List<DishImpact> affected = dishes.findAll(Sort.by("name")).stream()
                 .filter(dish -> dish.uses(ingredient))
                 .map(dish -> DishImpact.of(dish, settings))
