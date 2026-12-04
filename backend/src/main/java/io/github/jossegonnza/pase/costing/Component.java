@@ -49,6 +49,10 @@ public abstract class Component {
         return name;
     }
 
+    public BaseUnit getBaseUnit() {
+        return baseUnit;
+    }
+
     public boolean isSameAs(Component other) {
         return this == other || (id != null && id.equals(other.getId()));
     }
