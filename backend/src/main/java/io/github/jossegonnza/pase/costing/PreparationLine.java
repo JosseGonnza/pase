@@ -1,6 +1,7 @@
 package io.github.jossegonnza.pase.costing;
 
 import java.math.BigDecimal;
+import java.util.Set;
 
 public class PreparationLine {
 
@@ -14,5 +15,9 @@ public class PreparationLine {
 
     public BigDecimal cost() {
         return component.costPerBaseUnit().multiply(quantity);
+    }
+
+    public Set<Allergen> allergens() {
+        return component.allergens();
     }
 }

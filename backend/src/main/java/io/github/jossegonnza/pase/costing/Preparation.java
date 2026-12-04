@@ -3,6 +3,8 @@ package io.github.jossegonnza.pase.costing;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
@@ -30,6 +32,8 @@ public class Preparation extends Component {
 
     @Override
     public Set<Allergen> allergens() {
-        return Set.of();
+        Set<Allergen> allergens = EnumSet.noneOf(Allergen.class);
+        lines.forEach(line -> allergens.addAll(line.allergens()));
+        return Collections.unmodifiableSet(allergens);
     }
 }
