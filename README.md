@@ -32,9 +32,9 @@ Una receta, tres lectores: la cocina ve el coste real de cada plato, y la sala y
   - [x] Platos: líneas que se pueden quitar, alternativas y publicación
 - [x] Persistencia: entidades JPA, migraciones con Flyway y aislamiento entre restaurantes con `@TenantId`
 - [x] API pública de la carta: platos publicados por categoría, con los alérgenos de cada línea y sus alternativas, sin costes
-- [ ] API privada de gestión (con inicio de sesión)
+- [x] Inicio de sesión: cookie de sesión HttpOnly, protección CSRF y contraseñas con BCrypt. Cada petición trabaja solo con los datos del restaurante de la sesión
+- [ ] API privada de gestión
 - [ ] Pantallas de gestión y carta pública
-- [ ] Inicio de sesión
 - [ ] Despliegue
 
 ## Cómo se construye
