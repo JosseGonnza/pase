@@ -23,6 +23,7 @@ public class Ingredient {
     }
 
     public BigDecimal costPerBaseUnit() {
-        return purchasePrice.divide(packCount.multiply(packSize), MathContext.DECIMAL64);
+        BigDecimal usableQuantity = packCount.multiply(packSize).multiply(yieldPercent).movePointLeft(2);
+        return purchasePrice.divide(usableQuantity, MathContext.DECIMAL64);
     }
 }
