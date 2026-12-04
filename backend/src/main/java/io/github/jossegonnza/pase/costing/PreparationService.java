@@ -39,6 +39,20 @@ public class PreparationService {
         return PreparationView.from(preparations.save(preparation));
     }
 
+    @Transactional
+    public PreparationView update(long id, PreparationForm form) {
+        Preparation preparation = find(id);
+        String name = form.name().strip();
+        if (components.existsByNameIgnoreCaseAndIdNot(name, id)) {
+            throw new DuplicateNameException(name);
+        }
+        preparation.rename(name);
+        preparation.changeYield(form.yieldQuantity());
+        preparation.describeMethod(form.method());
+        preparation.replaceLines(recipe(form.lines()));
+        return PreparationView.from(preparation);
+    }
+
     private Preparation find(long id) {
         return preparations.findById(id).orElseThrow(() -> new ComponentNotFoundException(id));
     }

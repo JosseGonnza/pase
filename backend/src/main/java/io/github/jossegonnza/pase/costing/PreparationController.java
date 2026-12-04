@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,6 +31,11 @@ public class PreparationController {
     @GetMapping("/{id}")
     public PreparationView show(@PathVariable long id) {
         return preparations.show(id);
+    }
+
+    @PutMapping("/{id}")
+    public PreparationView update(@PathVariable long id, @Valid @RequestBody PreparationForm form) {
+        return preparations.update(id, form);
     }
 
     @PostMapping
