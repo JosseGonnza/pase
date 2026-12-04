@@ -1,5 +1,18 @@
 package io.github.jossegonnza.pase.costing;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
+import org.hibernate.annotations.TenantId;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.ArrayList;
@@ -8,17 +21,32 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
+@Entity
+@Table(name = "dishes")
 public class Dish {
 
     private static final BigDecimal HUNDRED = new BigDecimal("100");
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @TenantId
     private Long restaurantId;
+
     private String name;
     private BigDecimal salePrice;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "dish_id", nullable = false)
+    @OrderColumn(name = "position")
     private List<DishLine> lines = new ArrayList<>();
+
     private BigDecimal targetFoodCost;
     private boolean published;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
     private Category category;
 
     protected Dish() {

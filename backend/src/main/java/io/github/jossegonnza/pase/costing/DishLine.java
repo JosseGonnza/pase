@@ -1,15 +1,37 @@
 package io.github.jossegonnza.pase.costing;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.Set;
 
+@Entity
+@Table(name = "dish_lines")
 public class DishLine {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "component_id")
     private Component component;
+
     private BigDecimal quantity;
     private boolean removable;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "substitute_id")
     private Component substitute;
+
     private BigDecimal substituteQuantity;
 
     protected DishLine() {
