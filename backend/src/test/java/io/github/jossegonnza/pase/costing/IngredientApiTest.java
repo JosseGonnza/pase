@@ -181,6 +181,17 @@ class IngredientApiTest extends ApiTest {
                 .andExpect(jsonPath("$.errors[*].field", containsInAnyOrder("name", "yieldPercent")));
     }
 
+    @Test
+    void refusesAnEmptyAllergen() throws Exception {
+        mvc.perform(post("/api/ingredients").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Mystery sauce", "baseUnit": "G", "packSize": 1000, "purchasePrice": 6.00,
+                                 "yieldPercent": 100, "allergens": [null]}
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
     private long idOf(String name) {
         return jdbc.queryForObject("SELECT id FROM components WHERE name = ?", Long.class, name);
     }
