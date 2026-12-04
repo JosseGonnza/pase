@@ -174,6 +174,18 @@ class PreparationApiTest extends ApiTest {
                 .andExpect(jsonPath("$").isEmpty());
     }
 
+    @Test
+    void offersIngredientsAndPreparationsTogetherForTheRecipeEditor() throws Exception {
+        createMayonnaise();
+
+        mvc.perform(get("/api/components").session(signIn("chef@brunch.club", "brunch secret")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", contains("Canned tuna", "Egg", "Mayonnaise", "Sunflower oil")))
+                .andExpect(jsonPath("$[2].type").value("PREPARATION"))
+                .andExpect(jsonPath("$[2].allergens", contains("EGGS")))
+                .andExpect(jsonPath("$[1].baseUnit").value("UNIT"));
+    }
+
     private ResultActions createMayonnaise() throws Exception {
         return mvc.perform(post("/api/preparations").with(signedIn("chef@brunch.club", "brunch secret"))
                 .contentType(MediaType.APPLICATION_JSON)
