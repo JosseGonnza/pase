@@ -1,0 +1,49 @@
+package io.github.jossegonnza.pase.costing;
+
+import io.github.jossegonnza.pase.support.ApiTest;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.math.BigDecimal;
+
+import static org.hamcrest.Matchers.contains;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+class IngredientApiTest extends ApiTest {
+
+    @Autowired
+    private IngredientRepository ingredients;
+
+    @BeforeEach
+    void createTwoKitchens() {
+        long brunchClub = insertRestaurant("Brunch Club", "brunch-club", "10", "30");
+        insertUser(brunchClub, "chef@brunch.club", "brunch secret");
+        inRestaurant(brunchClub, () -> {
+            ingredients.save(ingredient("Avocado", "6.00"));
+            Ingredient bread = ingredient("Sourdough bread", "5.00");
+            bread.addAllergen(Allergen.GLUTEN);
+            return ingredients.save(bread);
+        });
+
+        long menuHouse = insertRestaurant("Menu House", "menu-house", "10", "32");
+        inRestaurant(menuHouse, () -> ingredients.save(ingredient("Lentils", "3.00")));
+    }
+
+    @Test
+    void listsOnlyTheIngredientsOfTheSignedInRestaurant() throws Exception {
+        mvc.perform(get("/api/ingredients").session(signIn("chef@brunch.club", "brunch secret")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", contains("Avocado", "Sourdough bread")))
+                .andExpect(jsonPath("$[1].baseUnit").value("G"))
+                .andExpect(jsonPath("$[1].costPerBaseUnit").value(0.005))
+                .andExpect(jsonPath("$[1].allergens", contains("GLUTEN")));
+    }
+
+    private static Ingredient ingredient(String name, String pricePerKilo) {
+        return new Ingredient(name, BaseUnit.G, BigDecimal.ONE, new BigDecimal("1000"),
+                new BigDecimal(pricePerKilo), new BigDecimal("100"));
+    }
+}
