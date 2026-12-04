@@ -5,6 +5,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -163,5 +164,17 @@ class IngredientTest {
         assertThatThrownBy(() -> salmon.changeYield(new BigDecimal("101")))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(salmon.costPerBaseUnit()).isEqualByComparingTo(new BigDecimal("0.016"));
+    }
+
+    @Test
+    void replacesItsAllergensWhenTheSupplierChangesTheRecipe() {
+        Ingredient chorizo = new Ingredient("Chorizo", BaseUnit.G,
+                new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("12.00"), new BigDecimal("100"));
+        chorizo.addAllergen(Allergen.MILK);
+        chorizo.addAllergen(Allergen.SULPHITES);
+
+        chorizo.replaceAllergens(Set.of(Allergen.SULPHITES, Allergen.SOYBEANS));
+
+        assertThat(chorizo.allergens()).containsExactlyInAnyOrder(Allergen.SULPHITES, Allergen.SOYBEANS);
     }
 }
