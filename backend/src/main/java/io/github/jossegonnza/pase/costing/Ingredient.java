@@ -84,6 +84,10 @@ public class Ingredient extends Component {
         this.emoji = emoji;
     }
 
+    public void removeEmoji() {
+        this.emoji = null;
+    }
+
     public Optional<String> getEmoji() {
         return Optional.ofNullable(emoji);
     }
