@@ -65,6 +65,12 @@ class IngredientTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void rejectsNegativePurchasePrice() {
+        assertThatThrownBy(() -> ingredient("1", "1000", "-0.01", "100"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private static Ingredient ingredient(String packCount, String packSize, String purchasePrice, String yieldPercent) {
         return new Ingredient("Test ingredient", BaseUnit.G, new BigDecimal(packCount), new BigDecimal(packSize),
                 new BigDecimal(purchasePrice), new BigDecimal(yieldPercent));
