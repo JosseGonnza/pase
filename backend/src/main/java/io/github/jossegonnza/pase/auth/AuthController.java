@@ -1,6 +1,8 @@
 package io.github.jossegonnza.pase.auth;
 
-import org.springframework.security.core.Authentication;
+import io.github.jossegonnza.pase.restaurant.Restaurant;
+import io.github.jossegonnza.pase.restaurant.RestaurantRepository;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -9,8 +11,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/auth")
 public class AuthController {
 
+    private final RestaurantRepository restaurants;
+
+    public AuthController(RestaurantRepository restaurants) {
+        this.restaurants = restaurants;
+    }
+
     @GetMapping("/me")
-    public CurrentUser me(Authentication authentication) {
-        return new CurrentUser(authentication.getName(), null);
+    public CurrentUser me(@AuthenticationPrincipal RestaurantUser user) {
+        String restaurant = restaurants.findById(user.getRestaurantId()).map(Restaurant::getName).orElseThrow();
+        return new CurrentUser(user.getUsername(), restaurant);
     }
 }
