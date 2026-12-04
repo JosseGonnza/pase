@@ -15,6 +15,9 @@ public class Preparation extends Component {
 
     public Preparation(String name, BaseUnit baseUnit, BigDecimal yieldQuantity) {
         super(name, baseUnit);
+        if (baseUnit == BaseUnit.UNIT) {
+            throw new IllegalArgumentException("A preparation is measured in grams or millilitres");
+        }
         if (yieldQuantity.signum() <= 0) {
             throw new IllegalArgumentException("Yield quantity must be greater than 0");
         }
