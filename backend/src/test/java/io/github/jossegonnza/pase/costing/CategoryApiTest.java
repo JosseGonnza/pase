@@ -32,6 +32,13 @@ class CategoryApiTest extends ApiTest {
                 .andExpect(jsonPath("$[*].name", contains("Toasts", "Sandwiches", "Desserts")));
     }
 
+    @Test
+    void refusesTwoCategoriesWithTheSameName() throws Exception {
+        create("Toasts");
+
+        create("toasts").andExpect(status().isConflict());
+    }
+
     private ResultActions create(String name) throws Exception {
         return mvc.perform(post("/api/categories").with(signedIn("chef@brunch.club", "brunch secret"))
                 .contentType(MediaType.APPLICATION_JSON)
