@@ -51,14 +51,11 @@ public class DishService {
         dish.describe(form.description());
         dish.setTargetFoodCost(form.targetFoodCost());
         dish.setCategory(form.categoryId() == null ? null : category(form.categoryId()));
-        for (DishLineForm wanted : form.lines()) {
-            DishLine line = dish.addLine(component(wanted.componentId()), wanted.quantity());
-            if (wanted.removable() != null) {
-                line.setRemovable(wanted.removable());
-            }
-            line.setSubstitute(wanted.substituteId() == null ? null : component(wanted.substituteId()),
-                    wanted.substituteQuantity());
-        }
+        dish.replaceLines(form.lines().stream()
+                .map(line -> new DishRecipeLine(component(line.componentId()), line.quantity(), line.removable(),
+                        line.substituteId() == null ? null : component(line.substituteId()),
+                        line.substituteQuantity()))
+                .toList());
     }
 
     private Component component(long id) {
