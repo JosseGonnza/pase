@@ -2,6 +2,7 @@ package io.github.jossegonnza.pase.costing;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -45,6 +46,6 @@ public class Ingredient extends Component {
 
     @Override
     public Set<Allergen> allergens() {
-        return Set.of();
+        return Collections.unmodifiableSet(allergens);
     }
 }
