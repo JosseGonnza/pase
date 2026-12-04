@@ -3,6 +3,7 @@ package io.github.jossegonnza.pase.auth;
 import io.github.jossegonnza.pase.support.ApiTest;
 import io.github.jossegonnza.pase.support.TestDatabase;
 import jakarta.servlet.http.Cookie;
+import org.springframework.mock.web.MockHttpSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -51,6 +52,19 @@ class AuthApiTest extends ApiTest {
                         .param("username", "chef@brunch.club")
                         .param("password", "correct horse battery staple"))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void signsOutAndForgetsTheSession() throws Exception {
+        MockHttpSession session = signIn("chef@brunch.club", "correct horse battery staple");
+        Cookie token = mvc.perform(get("/api/auth/csrf").session(session))
+                .andReturn().getResponse().getCookie("XSRF-TOKEN");
+
+        mvc.perform(post("/api/auth/logout").session(session).cookie(token).header("X-XSRF-TOKEN", token.getValue()))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/auth/me").session(session))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
