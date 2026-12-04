@@ -51,6 +51,20 @@ class IngredientTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-1"})
+    void rejectsNonPositivePackCount(String packCount) {
+        assertThatThrownBy(() -> ingredient(packCount, "1000", "10.00", "100"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-250"})
+    void rejectsNonPositivePackSize(String packSize) {
+        assertThatThrownBy(() -> ingredient("1", packSize, "10.00", "100"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private static Ingredient ingredient(String packCount, String packSize, String purchasePrice, String yieldPercent) {
         return new Ingredient("Test ingredient", BaseUnit.G, new BigDecimal(packCount), new BigDecimal(packSize),
                 new BigDecimal(purchasePrice), new BigDecimal(yieldPercent));
