@@ -123,4 +123,16 @@ class IngredientApiTest extends ApiTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
     }
+
+    @Test
+    void refusesASecondIngredientWithTheSameName() throws Exception {
+        mvc.perform(post("/api/ingredients").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "avocado", "baseUnit": "G", "packSize": 1000, "purchasePrice": 7.00,
+                                 "yieldPercent": 65}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+    }
 }
