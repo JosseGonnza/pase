@@ -169,4 +169,15 @@ class IngredientApiTest extends ApiTest {
     private long idOf(String name) {
         return jdbc.queryForObject("SELECT id FROM components WHERE name = ?", Long.class, name);
     }
+
+    @Test
+    void neverChangesTheBaseUnit() throws Exception {
+        mvc.perform(put("/api/ingredients/{id}", idOf("Avocado")).with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Avocado", "baseUnit": "UNIT", "packSize": 1, "purchasePrice": 0.90,
+                                 "yieldPercent": 60}
+                                """))
+                .andExpect(status().isBadRequest());
+    }
 }
