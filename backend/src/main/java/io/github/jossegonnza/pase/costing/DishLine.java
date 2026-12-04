@@ -6,6 +6,7 @@ public class DishLine {
 
     private final Component component;
     private final BigDecimal quantity;
+    private boolean removable = true;
 
     public DishLine(Component component, BigDecimal quantity) {
         if (quantity.signum() <= 0) {
@@ -20,6 +21,6 @@ public class DishLine {
     }
 
     public boolean isRemovable() {
-        return false;
+        return removable;
     }
 }
