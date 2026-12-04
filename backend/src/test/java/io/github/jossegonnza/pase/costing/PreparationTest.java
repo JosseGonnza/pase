@@ -74,6 +74,15 @@ class PreparationTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-10"})
+    void rejectsNonPositiveLineQuantity(String quantity) {
+        Preparation mayonnaise = mayonnaise();
+
+        assertThatThrownBy(() -> mayonnaise.addLine(sunflowerOil, new BigDecimal(quantity)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private Preparation mayonnaise() {
         Preparation mayonnaise = new Preparation("Mayonnaise", BaseUnit.G, new BigDecimal("250"));
         mayonnaise.addLine(sunflowerOil, new BigDecimal("200"));
