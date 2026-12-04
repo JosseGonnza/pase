@@ -1,6 +1,7 @@
 package io.github.jossegonnza.pase.costing;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,6 +21,9 @@ public class Preparation extends Component {
 
     @Override
     public BigDecimal costPerBaseUnit() {
-        return BigDecimal.ZERO;
+        BigDecimal linesCost = lines.stream()
+                .map(PreparationLine::cost)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return linesCost.divide(yieldQuantity, MathContext.DECIMAL64);
     }
 }
