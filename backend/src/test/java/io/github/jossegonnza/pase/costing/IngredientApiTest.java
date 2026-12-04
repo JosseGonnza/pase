@@ -23,7 +23,9 @@ class IngredientApiTest extends ApiTest {
         long brunchClub = insertRestaurant("Brunch Club", "brunch-club", "10", "30");
         insertUser(brunchClub, "chef@brunch.club", "brunch secret");
         inRestaurant(brunchClub, () -> {
-            ingredients.save(ingredient("Avocado", "6.00"));
+            Ingredient avocado = ingredient("Avocado", "6.00");
+            avocado.chooseEmoji("🥑");
+            ingredients.save(avocado);
             Ingredient bread = ingredient("Sourdough bread", "5.00");
             bread.addAllergen(Allergen.GLUTEN);
             return ingredients.save(bread);
@@ -38,6 +40,8 @@ class IngredientApiTest extends ApiTest {
         mvc.perform(get("/api/ingredients").session(signIn("chef@brunch.club", "brunch secret")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].name", contains("Avocado", "Sourdough bread")))
+                .andExpect(jsonPath("$[0].emoji").value("🥑"))
+                .andExpect(jsonPath("$[1].emoji").doesNotExist())
                 .andExpect(jsonPath("$[1].baseUnit").value("G"))
                 .andExpect(jsonPath("$[1].costPerBaseUnit").value(0.005))
                 .andExpect(jsonPath("$[1].allergens", contains("GLUTEN")));
