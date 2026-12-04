@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 
 import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -166,6 +167,20 @@ class DishApiTest extends ApiTest {
                 .andExpect(jsonPath("$.foodCostPercent").value(16.3))
                 .andExpect(jsonPath("$.overTarget").value(false))
                 .andExpect(jsonPath("$.allergens", contains("GLUTEN")));
+    }
+
+    @Test
+    void archivesADishAndTakesItOffTheMenu() throws Exception {
+        long avocadoToast = idOf(createAvocadoToast());
+        publish(avocadoToast, true);
+
+        mvc.perform(delete("/api/dishes/{id}", avocadoToast).with(signedIn("chef@brunch.club", "brunch secret")))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/dishes").session(signIn("chef@brunch.club", "brunch secret")))
+                .andExpect(jsonPath("$").isEmpty());
+        mvc.perform(get("/api/public/restaurants/brunch-club/menu"))
+                .andExpect(jsonPath("$.sections").isEmpty());
     }
 
     private ResultActions publish(long dish, boolean published) throws Exception {
