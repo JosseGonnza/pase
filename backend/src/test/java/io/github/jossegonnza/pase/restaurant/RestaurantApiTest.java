@@ -35,4 +35,13 @@ class RestaurantApiTest extends ApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.targetFoodCost").value(25));
     }
+
+    @ParameterizedTest
+    @CsvSource({"-1, 30", "101, 30", "10, 0", "10, 101", "10, 30.555"})
+    void refusesSettingsThatMakeNoSense(String vatRate, String targetFoodCost) throws Exception {
+        mvc.perform(put("/api/restaurant/settings").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"vatRate\": %s, \"targetFoodCost\": %s}".formatted(vatRate, targetFoodCost)))
+                .andExpect(status().isBadRequest());
+    }
 }
