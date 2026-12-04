@@ -71,6 +71,8 @@ public abstract class Component {
         return this == other || (id != null && id.equals(other.getId()));
     }
 
+    public abstract ComponentType type();
+
     public abstract BigDecimal costPerBaseUnit();
 
     public abstract Set<Allergen> allergens();

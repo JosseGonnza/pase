@@ -1,0 +1,41 @@
+package io.github.jossegonnza.pase.costing;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class PreparationService {
+
+    private final PreparationRepository preparations;
+    private final ComponentRepository components;
+
+    public PreparationService(PreparationRepository preparations, ComponentRepository components) {
+        this.preparations = preparations;
+        this.components = components;
+    }
+
+    @Transactional
+    public PreparationView create(PreparationForm form) {
+        String name = form.name().strip();
+        if (components.existsByNameIgnoreCase(name)) {
+            throw new DuplicateNameException(name);
+        }
+        Preparation preparation = new Preparation(name, form.baseUnit(), form.yieldQuantity());
+        preparation.describeMethod(form.method());
+        preparation.replaceLines(recipe(form.lines()));
+        return PreparationView.from(preparations.save(preparation));
+    }
+
+    private List<RecipeLine> recipe(List<LineForm> lines) {
+        return lines.stream()
+                .map(line -> new RecipeLine(component(line.componentId()), line.quantity()))
+                .toList();
+    }
+
+    private Component component(long id) {
+        return components.findById(id).orElseThrow(() ->
+                new IllegalArgumentException("There is no ingredient or preparation with id " + id));
+    }
+}

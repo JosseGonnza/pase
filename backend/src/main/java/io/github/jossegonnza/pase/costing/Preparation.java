@@ -93,6 +93,11 @@ public class Preparation extends Component {
     }
 
     @Override
+    public ComponentType type() {
+        return ComponentType.PREPARATION;
+    }
+
+    @Override
     public BigDecimal costPerBaseUnit() {
         BigDecimal linesCost = lines.stream()
                 .map(PreparationLine::cost)

@@ -49,6 +49,11 @@ public class Ingredient extends Component {
     }
 
     @Override
+    public ComponentType type() {
+        return ComponentType.INGREDIENT;
+    }
+
+    @Override
     public BigDecimal costPerBaseUnit() {
         BigDecimal usableQuantity = packCount.multiply(packSize).multiply(yieldPercent).movePointLeft(2);
         return purchasePrice.divide(usableQuantity, MathContext.DECIMAL64);
