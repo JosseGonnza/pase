@@ -3,17 +3,23 @@ package io.github.jossegonnza.pase.costing;
 import io.github.jossegonnza.pase.support.ApiTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.http.MediaType;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -85,5 +91,36 @@ class IngredientApiTest extends ApiTest {
 
         mvc.perform(get("/api/ingredients").session(signIn("chef@brunch.club", "brunch secret")))
                 .andExpect(jsonPath("$[*].name", hasItem("Grated cheese")));
+    }
+
+    @ParameterizedTest(name = "{0} = {1}")
+    @CsvSource(delimiter = '|', value = {
+            "name           | ''",
+            "name           | null",
+            "baseUnit       | null",
+            "baseUnit       | 'KG'",
+            "purchaseFormat | 'A box of forty-one letters, far too long'",
+            "packSize       | 0",
+            "packSize       | null",
+            "purchasePrice  | -1",
+            "purchasePrice  | 9.999",
+            "yieldPercent   | 0",
+            "yieldPercent   | 101",
+            "emoji          | '🍔'"
+    })
+    void rejectsAnIngredientThatMakesNoSense(String field, String value) throws Exception {
+        Map<String, String> cheese = new LinkedHashMap<>(Map.of(
+                "name", "'Grated cheese'", "baseUnit", "'G'", "packSize", "1000",
+                "purchasePrice", "14.00", "yieldPercent", "100"));
+        cheese.put(field, value);
+        String json = cheese.entrySet().stream()
+                .map(entry -> "\"" + entry.getKey() + "\": " + entry.getValue().replace('\'', '"'))
+                .collect(Collectors.joining(", ", "{", "}"));
+
+        mvc.perform(post("/api/ingredients").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
     }
 }
