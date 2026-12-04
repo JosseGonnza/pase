@@ -48,11 +48,11 @@ public class DishLine {
     }
 
     public Set<Allergen> allergens() {
-        return Set.of();
+        return component.allergens();
     }
 
     public Set<Allergen> substituteAllergens() {
-        return Set.of();
+        return substitute != null ? substitute.allergens() : Set.of();
     }
 
     public Optional<BigDecimal> substituteCost() {
