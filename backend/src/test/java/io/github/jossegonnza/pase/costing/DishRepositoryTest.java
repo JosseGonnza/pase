@@ -1,5 +1,6 @@
 package io.github.jossegonnza.pase.costing;
 
+import io.github.jossegonnza.pase.restaurant.RestaurantRepository;
 import io.github.jossegonnza.pase.support.PersistenceTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,8 +23,12 @@ class DishRepositoryTest extends PersistenceTest {
     @Autowired
     private DishRepository dishes;
 
+    @Autowired
+    private RestaurantRepository restaurants;
+
     private long brunchClub;
     private long toastId;
+    private long baconId;
 
     @BeforeEach
     void saveAvocadoToast() {
@@ -37,6 +42,7 @@ class DishRepositoryTest extends PersistenceTest {
             Ingredient egg = ingredient("Egg", BaseUnit.UNIT, "30", "1", "7.50", "100");
             egg.addAllergen(Allergen.EGGS);
             Ingredient bacon = ingredients.save(ingredient("Bacon", BaseUnit.G, "1", "1000", "19.00", "100"));
+            baconId = bacon.getId();
             ingredients.save(bread);
             ingredients.save(egg);
 
@@ -78,6 +84,27 @@ class DishRepositoryTest extends PersistenceTest {
             assertThat(breadLine.substituteCost())
                     .hasValueSatisfying(cost -> assertThat(cost).isEqualByComparingTo(new BigDecimal("0.72")));
             assertThat(toast.allergens()).containsExactlyInAnyOrder(Allergen.GLUTEN, Allergen.EGGS);
+            return null;
+        });
+    }
+
+    @Test
+    void raisingAnIngredientPriceTurnsTheDishRed() {
+        inRestaurant(brunchClub, () -> {
+            Dish toast = dishes.findById(toastId).orElseThrow();
+            assertThat(toast.isOverTarget(restaurants.findById(brunchClub).orElseThrow().settings())).isFalse();
+            return null;
+        });
+
+        inRestaurant(brunchClub, () -> {
+            ingredients.findById(baconId).orElseThrow().changePurchasePrice(new BigDecimal("60.00"));
+            return null;
+        });
+
+        inRestaurant(brunchClub, () -> {
+            Dish toast = dishes.findById(toastId).orElseThrow();
+            assertThat(toast.costPerPortion()).isEqualByComparingTo(new BigDecimal("4.25"));
+            assertThat(toast.isOverTarget(restaurants.findById(brunchClub).orElseThrow().settings())).isTrue();
             return null;
         });
     }
