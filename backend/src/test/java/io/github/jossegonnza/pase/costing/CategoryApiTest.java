@@ -62,6 +62,30 @@ class CategoryApiTest extends ApiTest {
                 .andExpect(status().isConflict());
     }
 
+    @Test
+    void reordersTheCategoriesOfTheMenu() throws Exception {
+        long toasts = idOf(create("Toasts"));
+        long sandwiches = idOf(create("Sandwiches"));
+        long desserts = idOf(create("Desserts"));
+
+        mvc.perform(put("/api/categories/order").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"categoryIds\": [%d, %d, %d]}".formatted(desserts, toasts, sandwiches)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", contains("Desserts", "Toasts", "Sandwiches")));
+    }
+
+    @Test
+    void refusesAnOrderThatForgetsACategory() throws Exception {
+        long toasts = idOf(create("Toasts"));
+        create("Sandwiches");
+
+        mvc.perform(put("/api/categories/order").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"categoryIds\": [%d]}".formatted(toasts)))
+                .andExpect(status().isBadRequest());
+    }
+
     private ResultActions create(String name) throws Exception {
         return mvc.perform(post("/api/categories").with(signedIn("chef@brunch.club", "brunch secret"))
                 .contentType(MediaType.APPLICATION_JSON)
