@@ -12,6 +12,8 @@ class PreparationTest {
             new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("2.50"), new BigDecimal("100"));
     private final Ingredient egg = new Ingredient("Egg", BaseUnit.UNIT,
             new BigDecimal("30"), new BigDecimal("1"), new BigDecimal("6.90"), new BigDecimal("100"));
+    private final Ingredient mustard = new Ingredient("Dijon mustard", BaseUnit.G,
+            new BigDecimal("1"), new BigDecimal("500"), new BigDecimal("3.50"), new BigDecimal("100"));
     private final Ingredient tuna = new Ingredient("Canned tuna", BaseUnit.G,
             new BigDecimal("1"), new BigDecimal("900"), new BigDecimal("9.00"), new BigDecimal("100"));
     private final Ingredient redOnion = new Ingredient("Red onion", BaseUnit.G,
@@ -32,6 +34,16 @@ class PreparationTest {
         tunaMix.addLine(redOnion, new BigDecimal("50"));
 
         assertThat(tunaMix.costPerBaseUnit()).isEqualByComparingTo(new BigDecimal("0.008018"));
+    }
+
+    @Test
+    void allergensComeFromItsLines() {
+        egg.addAllergen(Allergen.EGGS);
+        mustard.addAllergen(Allergen.MUSTARD);
+        Preparation mayonnaise = mayonnaise();
+        mayonnaise.addLine(mustard, new BigDecimal("10"));
+
+        assertThat(mayonnaise.allergens()).containsExactlyInAnyOrder(Allergen.EGGS, Allergen.MUSTARD);
     }
 
     private Preparation mayonnaise() {
