@@ -9,7 +9,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -27,9 +26,7 @@ class AuthApiTest extends ApiTest {
 
     @Test
     void ignoresTheCaseOfTheEmail() throws Exception {
-        mvc.perform(post("/api/auth/login").with(csrf())
-                        .param("username", "Chef@Brunch.Club")
-                        .param("password", "correct horse battery staple"))
+        mvc.perform(login("Chef@Brunch.Club", "correct horse battery staple"))
                 .andExpect(status().isNoContent());
     }
 
@@ -37,9 +34,7 @@ class AuthApiTest extends ApiTest {
     void rejectsADisabledAccount() throws Exception {
         TestDatabase.insertUser(jdbc, brunchClub, "former@brunch.club", "still knows it", false);
 
-        mvc.perform(post("/api/auth/login").with(csrf())
-                        .param("username", "former@brunch.club")
-                        .param("password", "still knows it"))
+        mvc.perform(login("former@brunch.club", "still knows it"))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -72,7 +67,7 @@ class AuthApiTest extends ApiTest {
             "nobody@brunch.club, correct horse battery staple"
     })
     void rejectsAWrongPasswordOrAnUnknownEmailInTheSameWay(String email, String password) throws Exception {
-        mvc.perform(post("/api/auth/login").with(csrf()).param("username", email).param("password", password))
+        mvc.perform(login(email, password))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -84,9 +79,7 @@ class AuthApiTest extends ApiTest {
 
     @Test
     void signsInAndKnowsWhoIsInWhichRestaurant() throws Exception {
-        mvc.perform(post("/api/auth/login").with(csrf())
-                        .param("username", "chef@brunch.club")
-                        .param("password", "correct horse battery staple"))
+        mvc.perform(login("chef@brunch.club", "correct horse battery staple"))
                 .andExpect(status().isNoContent());
 
         mvc.perform(get("/api/auth/me").session(signIn("chef@brunch.club", "correct horse battery staple")))

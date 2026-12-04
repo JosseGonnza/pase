@@ -16,9 +16,10 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers("/api/public/**").permitAll()
+                        .requestMatchers("/api/public/**", "/api/auth/csrf").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
+                .csrf(csrf -> csrf.spa())
                 .formLogin(login -> login
                         .loginPage("/login")
                         .loginProcessingUrl("/api/auth/login")

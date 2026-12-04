@@ -8,12 +8,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import jakarta.servlet.http.Cookie;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.util.function.Supplier;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 @SpringBootTest
@@ -43,11 +45,17 @@ public abstract class ApiTest {
         TestDatabase.insertUser(jdbc, restaurantId, email, password, true);
     }
 
+    protected MockHttpServletRequestBuilder login(String email, String password) throws Exception {
+        Cookie token = mvc.perform(get("/api/auth/csrf")).andReturn().getResponse().getCookie("XSRF-TOKEN");
+        return post("/api/auth/login")
+                .cookie(token)
+                .header("X-XSRF-TOKEN", token.getValue())
+                .param("username", email)
+                .param("password", password);
+    }
+
     protected MockHttpSession signIn(String email, String password) throws Exception {
-        return (MockHttpSession) mvc.perform(post("/api/auth/login").with(csrf())
-                        .param("username", email)
-                        .param("password", password))
-                .andReturn().getRequest().getSession();
+        return (MockHttpSession) mvc.perform(login(email, password)).andReturn().getRequest().getSession();
     }
 
     protected <T> T inRestaurant(long restaurantId, Supplier<T> work) {
