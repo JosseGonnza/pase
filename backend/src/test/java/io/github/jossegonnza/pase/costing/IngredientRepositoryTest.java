@@ -47,4 +47,18 @@ class IngredientRepositoryTest extends PersistenceTest {
 
         assertThat(restaurantId).isEqualTo(brunchClub);
     }
+
+    @Test
+    void savesTheChosenEmoji() {
+        long onionId = inRestaurant(brunchClub, () -> {
+            Ingredient onion = new Ingredient("Red onion", BaseUnit.G,
+                    new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("2.00"), new BigDecimal("80"));
+            onion.chooseEmoji("🧅");
+            return ingredients.save(onion).getId();
+        });
+
+        String emoji = inRestaurant(brunchClub, () -> ingredients.findById(onionId).orElseThrow().getEmoji().orElseThrow());
+
+        assertThat(emoji).isEqualTo("🧅");
+    }
 }
