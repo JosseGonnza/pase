@@ -1,10 +1,13 @@
 package io.github.jossegonnza.pase.costing;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class PreparationTest {
 
@@ -56,6 +59,13 @@ class PreparationTest {
         tunaMix.addLine(redOnion, new BigDecimal("50"));
 
         assertThat(tunaMix.allergens()).containsExactlyInAnyOrder(Allergen.EGGS, Allergen.FISH);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-1"})
+    void rejectsNonPositiveYield(String yieldQuantity) {
+        assertThatThrownBy(() -> new Preparation("Mayonnaise", BaseUnit.G, new BigDecimal(yieldQuantity)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     private Preparation mayonnaise() {
