@@ -268,6 +268,17 @@ class DishTest {
         assertThat(toast.getSalePrice()).isEqualByComparingTo("12.10");
     }
 
+    @Test
+    void archivingADishTakesItOffTheMenu() {
+        Dish toast = avocadoToast();
+        toast.publish();
+
+        toast.archive();
+
+        assertThat(toast.isArchived()).isTrue();
+        assertThat(toast.isPublished()).isFalse();
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));
