@@ -33,7 +33,11 @@ public class CategoryService {
     @Transactional
     public CategoryView rename(long id, CategoryForm form) {
         Category category = find(id);
-        category.rename(form.name().strip());
+        String name = form.name().strip();
+        if (categories.existsByNameIgnoreCaseAndIdNot(name, id)) {
+            throw new CategoryNameTakenException(name);
+        }
+        category.rename(name);
         return CategoryView.from(category);
     }
 
