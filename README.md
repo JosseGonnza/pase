@@ -31,9 +31,10 @@ Una receta, tres lectores: la cocina ve el coste real de cada plato, y la sala y
   - [x] Platos: coste por ración, food cost, margen y objetivo
   - [x] Platos: líneas que se pueden quitar, alternativas y publicación
 - [x] Persistencia: entidades JPA, migraciones con Flyway y aislamiento entre restaurantes con `@TenantId`
-- [ ] API REST
+- [x] API pública de la carta: platos publicados por categoría, con los alérgenos de cada línea y sus alternativas, sin costes
+- [ ] API privada de gestión (con inicio de sesión)
 - [ ] Pantallas de gestión y carta pública
-- [ ] Inicio de sesión y aislamiento entre restaurantes
+- [ ] Inicio de sesión
 - [ ] Despliegue
 
 ## Cómo se construye
@@ -61,5 +62,7 @@ cd backend
 ./mvnw spring-boot:run   # levanta PostgreSQL desde compose.yaml y después la aplicación
 ./mvnw verify            # tests unitarios y de integración
 ```
+
+Con la aplicación en marcha, la documentación de la API está en http://localhost:8080/swagger-ui/index.html.
 
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:D7EF4A,100:4B2638&height=80&section=footer"/>
