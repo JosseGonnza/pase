@@ -218,6 +218,22 @@ class DishTest {
         assertThat(toast.isPublished()).isFalse();
     }
 
+    @Test
+    void knowsWhetherItUsesAComponentDirectlyOrInsideAPreparation() {
+        Ingredient oil = new Ingredient("Sunflower oil", BaseUnit.ML,
+                new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("2.50"), new BigDecimal("100"));
+        Preparation mayonnaise = new Preparation("Mayonnaise", BaseUnit.G, new BigDecimal("250"));
+        mayonnaise.addLine(oil, new BigDecimal("200"));
+        Dish toast = avocadoToast();
+        toast.addLine(mayonnaise, new BigDecimal("20"));
+        toast.getLines().getFirst().setSubstitute(glutenFreeBread, new BigDecimal("60"));
+
+        assertThat(toast.uses(bacon)).isTrue();
+        assertThat(toast.uses(mayonnaise)).isTrue();
+        assertThat(toast.uses(oil)).isTrue();
+        assertThat(toast.uses(glutenFreeBread)).isFalse();
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));
