@@ -234,6 +234,17 @@ class DishTest {
         assertThat(toast.uses(glutenFreeBread)).isFalse();
     }
 
+    @Test
+    void emptyingAPublishedDishTakesItOffTheMenu() {
+        Dish toast = avocadoToast();
+        toast.publish();
+
+        toast.clearLines();
+
+        assertThat(toast.getLines()).isEmpty();
+        assertThat(toast.isPublished()).isFalse();
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));
