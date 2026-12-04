@@ -1,6 +1,7 @@
 package io.github.jossegonnza.pase.costing;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 public class DishLine {
 
@@ -30,5 +31,12 @@ public class DishLine {
 
     public boolean isRemovable() {
         return removable;
+    }
+
+    public void setSubstitute(Component substitute, BigDecimal substituteQuantity) {
+    }
+
+    public Optional<BigDecimal> substituteCost() {
+        return Optional.empty();
     }
 }

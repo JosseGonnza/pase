@@ -13,6 +13,8 @@ class DishTest {
 
     private final Ingredient bread = new Ingredient("Sourdough bread", BaseUnit.G,
             new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("5.00"), new BigDecimal("100"));
+    private final Ingredient glutenFreeBread = new Ingredient("Gluten-free bread", BaseUnit.G,
+            new BigDecimal("1"), new BigDecimal("500"), new BigDecimal("6.00"), new BigDecimal("100"));
     private final Ingredient avocado = new Ingredient("Avocado", BaseUnit.G,
             new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("6.00"), new BigDecimal("60"));
     private final Ingredient egg = new Ingredient("Egg", BaseUnit.UNIT,
@@ -129,6 +131,16 @@ class DishTest {
 
         assertThatThrownBy(() -> guacamoleLine.setRemovable(true))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void substituteCostUsesTheSameQuantityByDefault() {
+        DishLine breadLine = new Dish("Toast", new BigDecimal("3.00")).addLine(bread, new BigDecimal("80"));
+
+        breadLine.setSubstitute(glutenFreeBread, null);
+
+        assertThat(breadLine.substituteCost())
+                .hasValueSatisfying(cost -> assertThat(cost).isEqualByComparingTo(new BigDecimal("0.96")));
     }
 
     private Dish avocadoToast() {
