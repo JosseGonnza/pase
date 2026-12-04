@@ -49,6 +49,10 @@ public abstract class Component {
         return name;
     }
 
+    public void rename(String name) {
+        this.name = name;
+    }
+
     public BaseUnit getBaseUnit() {
         return baseUnit;
     }

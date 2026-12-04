@@ -23,15 +23,31 @@ public record IngredientForm(
         Set<Allergen> allergens) {
 
     Ingredient toIngredient() {
-        Ingredient ingredient = new Ingredient(name.strip(), baseUnit, packCount == null ? BigDecimal.ONE : packCount,
-                packSize, purchasePrice, yieldPercent);
+        Ingredient ingredient = new Ingredient(name.strip(), baseUnit, packCountOrOne(), packSize, purchasePrice,
+                yieldPercent);
+        describe(ingredient);
+        return ingredient;
+    }
+
+    void applyTo(Ingredient ingredient) {
+        ingredient.rename(name.strip());
+        ingredient.changePack(packCountOrOne(), packSize);
+        ingredient.changePurchasePrice(purchasePrice);
+        ingredient.changeYield(yieldPercent);
+        describe(ingredient);
+    }
+
+    private void describe(Ingredient ingredient) {
         ingredient.describePurchaseFormat(purchaseFormat);
-        if (emoji != null) {
+        if (emoji == null) {
+            ingredient.removeEmoji();
+        } else {
             ingredient.chooseEmoji(emoji);
         }
-        if (allergens != null) {
-            allergens.forEach(ingredient::addAllergen);
-        }
-        return ingredient;
+        ingredient.replaceAllergens(allergens == null ? Set.of() : allergens);
+    }
+
+    private BigDecimal packCountOrOne() {
+        return packCount == null ? BigDecimal.ONE : packCount;
     }
 }

@@ -39,8 +39,15 @@ public class IngredientService {
     }
 
     @Transactional
+    public IngredientSummary update(long id, IngredientForm form) {
+        Ingredient ingredient = find(id);
+        form.applyTo(ingredient);
+        return IngredientSummary.from(ingredient);
+    }
+
+    @Transactional
     public PriceChangeResult changePrice(long id, PriceChange change) {
-        Ingredient ingredient = ingredients.findById(id).orElseThrow(() -> new ComponentNotFoundException(id));
+        Ingredient ingredient = find(id);
         ingredient.changePurchasePrice(change.purchasePrice());
         RestaurantSettings settings = restaurants.findById(TenantContext.get()).orElseThrow().settings();
         List<DishImpact> affected = dishes.findAll(Sort.by("name")).stream()
@@ -48,5 +55,9 @@ public class IngredientService {
                 .map(dish -> DishImpact.of(dish, settings))
                 .toList();
         return new PriceChangeResult(IngredientSummary.from(ingredient), affected);
+    }
+
+    private Ingredient find(long id) {
+        return ingredients.findById(id).orElseThrow(() -> new ComponentNotFoundException(id));
     }
 }
