@@ -95,6 +95,10 @@ public class Dish {
         this.category = category;
     }
 
+    public Optional<BigDecimal> getTargetFoodCost() {
+        return Optional.ofNullable(targetFoodCost);
+    }
+
     public void setTargetFoodCost(BigDecimal targetFoodCost) {
         if (targetFoodCost != null && (targetFoodCost.signum() <= 0 || targetFoodCost.compareTo(HUNDRED) > 0)) {
             throw new IllegalArgumentException("Target food cost must be greater than 0 and at most 100");

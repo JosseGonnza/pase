@@ -54,6 +54,14 @@ public class DishLine {
         return Optional.ofNullable(substitute);
     }
 
+    public BigDecimal getQuantity() {
+        return quantity;
+    }
+
+    public Optional<BigDecimal> substituteQuantity() {
+        return getSubstitute().map(sub -> substituteQuantity != null ? substituteQuantity : quantity);
+    }
+
     public boolean uses(Component other) {
         return component.isSameAs(other) || component.contains(other);
     }
