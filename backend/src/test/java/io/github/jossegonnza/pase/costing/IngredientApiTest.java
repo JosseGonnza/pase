@@ -135,4 +135,18 @@ class IngredientApiTest extends ApiTest {
                 .andExpect(status().isConflict())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
     }
+
+    @Test
+    void letsAnotherRestaurantUseTheSameName() throws Exception {
+        insertUser(jdbc.queryForObject("SELECT id FROM restaurants WHERE slug = 'menu-house'", Long.class),
+                "cook@menu.house", "menu secret");
+
+        mvc.perform(post("/api/ingredients").with(signedIn("cook@menu.house", "menu secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Avocado", "baseUnit": "G", "packSize": 1000, "purchasePrice": 7.00,
+                                 "yieldPercent": 65}
+                                """))
+                .andExpect(status().isCreated());
+    }
 }
