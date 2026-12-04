@@ -68,6 +68,12 @@ class PreparationTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void rejectsUnitAsBaseUnit() {
+        assertThatThrownBy(() -> new Preparation("Croquettes", BaseUnit.UNIT, new BigDecimal("40")))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private Preparation mayonnaise() {
         Preparation mayonnaise = new Preparation("Mayonnaise", BaseUnit.G, new BigDecimal("250"));
         mayonnaise.addLine(sunflowerOil, new BigDecimal("200"));
