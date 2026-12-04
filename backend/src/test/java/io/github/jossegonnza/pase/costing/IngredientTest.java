@@ -32,4 +32,12 @@ class IngredientTest {
 
         assertThat(hake.costPerBaseUnit()).isCloseTo(new BigDecimal("0.0142857"), within(new BigDecimal("0.0000001")));
     }
+
+    @Test
+    void freeIngredientsCostNothing() {
+        Ingredient salt = new Ingredient("Salt", BaseUnit.G,
+                new BigDecimal("1"), new BigDecimal("1000"), BigDecimal.ZERO, new BigDecimal("100"));
+
+        assertThat(salt.costPerBaseUnit()).isEqualByComparingTo(BigDecimal.ZERO);
+    }
 }
