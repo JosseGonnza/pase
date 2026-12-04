@@ -1,10 +1,13 @@
 package io.github.jossegonnza.pase.costing;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DishTest {
 
@@ -59,6 +62,15 @@ class DishTest {
         toast.setTargetFoodCost(new BigDecimal("18"));
 
         assertThat(toast.isOverTarget(settings)).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-5", "100.01"})
+    void rejectsOwnTargetOutsideZeroToHundred(String target) {
+        Dish toast = avocadoToast();
+
+        assertThatThrownBy(() -> toast.setTargetFoodCost(new BigDecimal(target)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     private Dish avocadoToast() {
