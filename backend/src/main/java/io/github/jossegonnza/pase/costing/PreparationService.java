@@ -46,6 +46,9 @@ public class PreparationService {
         if (components.existsByNameIgnoreCaseAndIdNot(name, id)) {
             throw new DuplicateNameException(name);
         }
+        if (form.baseUnit() != preparation.getBaseUnit()) {
+            throw new IllegalArgumentException("The base unit of a preparation cannot change");
+        }
         preparation.rename(name);
         preparation.changeYield(form.yieldQuantity());
         preparation.describeMethod(form.method());
