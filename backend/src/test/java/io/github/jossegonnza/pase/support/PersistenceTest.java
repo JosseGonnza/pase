@@ -36,6 +36,10 @@ public abstract class PersistenceTest {
                 Long.class, name, slug, vatRate, targetFoodCost);
     }
 
+    protected <T> T withoutRestaurant(Supplier<T> work) {
+        return transaction.execute(status -> work.get());
+    }
+
     protected <T> T inRestaurant(long restaurantId, Supplier<T> work) {
         TenantContext.set(restaurantId);
         try {
