@@ -21,7 +21,11 @@ public class CategoryService {
 
     @Transactional
     public CategoryView create(CategoryForm form) {
-        Category category = new Category(form.name().strip());
+        String name = form.name().strip();
+        if (categories.existsByNameIgnoreCase(name)) {
+            throw new CategoryNameTakenException(name);
+        }
+        Category category = new Category(name);
         category.moveTo((int) categories.count());
         return CategoryView.from(categories.save(category));
     }
