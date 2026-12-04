@@ -30,6 +30,9 @@ public record IngredientForm(
     }
 
     void applyTo(Ingredient ingredient) {
+        if (baseUnit != ingredient.getBaseUnit()) {
+            throw new IllegalArgumentException("The base unit of an ingredient cannot change");
+        }
         ingredient.rename(name.strip());
         ingredient.changePack(packCountOrOne(), packSize);
         ingredient.changePurchasePrice(purchasePrice);
