@@ -45,6 +45,7 @@ public class Dish {
     }
 
     public boolean isOverTarget(RestaurantSettings settings) {
-        return foodCostPercent(settings).compareTo(settings.targetFoodCost()) > 0;
+        BigDecimal target = targetFoodCost != null ? targetFoodCost : settings.targetFoodCost();
+        return foodCostPercent(settings).compareTo(target) > 0;
     }
 }
