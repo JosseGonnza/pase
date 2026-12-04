@@ -1,10 +1,13 @@
 package io.github.jossegonnza.pase.costing;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 class IngredientTest {
@@ -39,5 +42,17 @@ class IngredientTest {
                 new BigDecimal("1"), new BigDecimal("1000"), BigDecimal.ZERO, new BigDecimal("100"));
 
         assertThat(salt.costPerBaseUnit()).isEqualByComparingTo(BigDecimal.ZERO);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-5", "100.01"})
+    void rejectsYieldOutsideZeroToHundred(String yieldPercent) {
+        assertThatThrownBy(() -> ingredient("1", "1000", "10.00", yieldPercent))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private static Ingredient ingredient(String packCount, String packSize, String purchasePrice, String yieldPercent) {
+        return new Ingredient("Test ingredient", BaseUnit.G, new BigDecimal(packCount), new BigDecimal(packSize),
+                new BigDecimal(purchasePrice), new BigDecimal(yieldPercent));
     }
 }
