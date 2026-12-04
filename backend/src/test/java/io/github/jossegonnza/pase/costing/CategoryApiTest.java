@@ -1,0 +1,44 @@
+package io.github.jossegonnza.pase.costing;
+
+import com.jayway.jsonpath.JsonPath;
+import io.github.jossegonnza.pase.support.ApiTest;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
+
+import static org.hamcrest.Matchers.contains;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+class CategoryApiTest extends ApiTest {
+
+    @BeforeEach
+    void createBrunchClub() {
+        long brunchClub = insertRestaurant("Brunch Club", "brunch-club", "10", "30");
+        insertUser(brunchClub, "chef@brunch.club", "brunch secret");
+    }
+
+    @Test
+    void addsEachNewCategoryAtTheEndOfTheMenu() throws Exception {
+        create("Toasts").andExpect(status().isCreated()).andExpect(jsonPath("$.name").value("Toasts"));
+        create("Sandwiches");
+        create("Desserts");
+
+        mvc.perform(get("/api/categories").session(signIn("chef@brunch.club", "brunch secret")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", contains("Toasts", "Sandwiches", "Desserts")));
+    }
+
+    private ResultActions create(String name) throws Exception {
+        return mvc.perform(post("/api/categories").with(signedIn("chef@brunch.club", "brunch secret"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\": \"" + name + "\"}"));
+    }
+
+    private long idOf(ResultActions created) throws Exception {
+        return ((Number) JsonPath.read(created.andReturn().getResponse().getContentAsString(), "$.id")).longValue();
+    }
+}
