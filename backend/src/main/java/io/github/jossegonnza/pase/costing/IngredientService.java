@@ -1,5 +1,7 @@
 package io.github.jossegonnza.pase.costing;
 
+import io.github.jossegonnza.pase.restaurant.RestaurantRepository;
+import io.github.jossegonnza.pase.tenancy.TenantContext;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,10 +13,15 @@ public class IngredientService {
 
     private final IngredientRepository ingredients;
     private final ComponentRepository components;
+    private final DishRepository dishes;
+    private final RestaurantRepository restaurants;
 
-    public IngredientService(IngredientRepository ingredients, ComponentRepository components) {
+    public IngredientService(IngredientRepository ingredients, ComponentRepository components,
+                             DishRepository dishes, RestaurantRepository restaurants) {
         this.ingredients = ingredients;
         this.components = components;
+        this.dishes = dishes;
+        this.restaurants = restaurants;
     }
 
     @Transactional(readOnly = true)
@@ -29,5 +36,17 @@ public class IngredientService {
             throw new DuplicateNameException(ingredient.getName());
         }
         return IngredientSummary.from(ingredients.save(ingredient));
+    }
+
+    @Transactional
+    public PriceChangeResult changePrice(long id, PriceChange change) {
+        Ingredient ingredient = ingredients.findById(id).orElseThrow();
+        ingredient.changePurchasePrice(change.purchasePrice());
+        RestaurantSettings settings = restaurants.findById(TenantContext.get()).orElseThrow().settings();
+        List<DishImpact> affected = dishes.findAll(Sort.by("name")).stream()
+                .filter(dish -> dish.uses(ingredient))
+                .map(dish -> DishImpact.of(dish, settings))
+                .toList();
+        return new PriceChangeResult(IngredientSummary.from(ingredient), affected);
     }
 }
