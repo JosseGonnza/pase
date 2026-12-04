@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 class IngredientTest {
 
@@ -22,5 +23,13 @@ class IngredientTest {
                 new BigDecimal("1"), new BigDecimal("4000"), new BigDecimal("48.00"), new BigDecimal("75"));
 
         assertThat(salmon.costPerBaseUnit()).isEqualByComparingTo(new BigDecimal("0.016"));
+    }
+
+    @Test
+    void costPerBaseUnitHandlesNonTerminatingDivisions() {
+        Ingredient hake = new Ingredient("Whole hake", BaseUnit.G,
+                new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("10.00"), new BigDecimal("70"));
+
+        assertThat(hake.costPerBaseUnit()).isCloseTo(new BigDecimal("0.0142857"), within(new BigDecimal("0.0000001")));
     }
 }
