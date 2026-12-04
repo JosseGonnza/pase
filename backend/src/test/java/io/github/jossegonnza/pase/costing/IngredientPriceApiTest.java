@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -81,5 +82,23 @@ class IngredientPriceApiTest extends ApiTest {
 
         BigDecimal price = inRestaurant(menuHouse, () -> ingredients.findById(lentilsId).orElseThrow().getPurchasePrice());
         assertThat(price).isEqualByComparingTo("3.00");
+    }
+
+    @Test
+    void keepsTheNewPrice() throws Exception {
+        mvc.perform(patch("/api/ingredients/{id}/price", baconId).with(signedIn("chef@brunch.club", "brunch secret"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"purchasePrice\": 21.50}"));
+
+        mvc.perform(get("/api/ingredients").session(signIn("chef@brunch.club", "brunch secret")))
+                .andExpect(jsonPath("$[?(@.name == 'Bacon')].purchasePrice", contains(21.5)));
+    }
+
+    @Test
+    void rejectsANegativePrice() throws Exception {
+        mvc.perform(patch("/api/ingredients/{id}/price", baconId).with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"purchasePrice\": -1}"))
+                .andExpect(status().isBadRequest());
     }
 }
