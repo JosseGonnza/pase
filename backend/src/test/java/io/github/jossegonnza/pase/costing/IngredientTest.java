@@ -53,6 +53,15 @@ class IngredientTest {
         assertThat(mayonnaiseJar.allergens()).containsExactlyInAnyOrder(Allergen.EGGS, Allergen.MUSTARD);
     }
 
+    @Test
+    void allergensCannotBeChangedFromOutside() {
+        Ingredient flour = ingredient("1", "1000", "1.20", "100");
+        flour.addAllergen(Allergen.GLUTEN);
+
+        assertThatThrownBy(() -> flour.allergens().remove(Allergen.GLUTEN))
+                .isInstanceOf(UnsupportedOperationException.class);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"0", "-5", "100.01"})
     void rejectsYieldOutsideZeroToHundred(String yieldPercent) {
