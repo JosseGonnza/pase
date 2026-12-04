@@ -40,7 +40,7 @@ public class DishLine {
     }
 
     public void setSubstitute(Component substitute, BigDecimal substituteQuantity) {
-        if (substitute == component) {
+        if (substitute != null && substitute.isSameAs(component)) {
             throw new IllegalArgumentException("A substitute must be a different component");
         }
         if (substituteQuantity != null && substituteQuantity.signum() <= 0) {

@@ -42,7 +42,7 @@ public class PreparationLine {
     }
 
     public boolean contains(Component other) {
-        return component == other || component.contains(other);
+        return component.isSameAs(other) || component.contains(other);
     }
 
     public Set<Allergen> allergens() {
