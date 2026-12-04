@@ -32,6 +32,6 @@ public class Dish {
     }
 
     public BigDecimal foodCostPercent(RestaurantSettings settings) {
-        return BigDecimal.ZERO;
+        return costPerPortion().movePointRight(2).divide(netPrice(settings), MathContext.DECIMAL64);
     }
 }
