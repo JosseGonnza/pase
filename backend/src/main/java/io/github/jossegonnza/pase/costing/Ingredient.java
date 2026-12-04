@@ -24,6 +24,7 @@ public class Ingredient extends Component {
 
     private static final BigDecimal HUNDRED = new BigDecimal("100");
 
+    private String purchaseFormat;
     private BigDecimal packCount;
     private BigDecimal packSize;
     private BigDecimal purchasePrice;
@@ -64,6 +65,30 @@ public class Ingredient extends Component {
     @Override
     public boolean isRemovableByDefault() {
         return true;
+    }
+
+    public Optional<String> getPurchaseFormat() {
+        return Optional.ofNullable(purchaseFormat);
+    }
+
+    public void describePurchaseFormat(String purchaseFormat) {
+        this.purchaseFormat = purchaseFormat;
+    }
+
+    public BigDecimal getPackCount() {
+        return packCount;
+    }
+
+    public BigDecimal getPackSize() {
+        return packSize;
+    }
+
+    public BigDecimal getPurchasePrice() {
+        return purchasePrice;
+    }
+
+    public BigDecimal getYieldPercent() {
+        return yieldPercent;
     }
 
     public void changePurchasePrice(BigDecimal purchasePrice) {

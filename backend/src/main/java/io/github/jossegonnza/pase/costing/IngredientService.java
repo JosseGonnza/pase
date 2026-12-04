@@ -19,4 +19,9 @@ public class IngredientService {
     public List<IngredientSummary> list() {
         return ingredients.findAll(Sort.by("name")).stream().map(IngredientSummary::from).toList();
     }
+
+    @Transactional
+    public IngredientSummary create(NewIngredient request) {
+        return IngredientSummary.from(ingredients.save(request.toIngredient()));
+    }
 }
