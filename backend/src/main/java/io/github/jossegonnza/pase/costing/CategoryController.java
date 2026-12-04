@@ -28,6 +28,11 @@ public class CategoryController {
         return categories.list();
     }
 
+    @PutMapping("/order")
+    public List<CategoryView> reorder(@Valid @RequestBody CategoryOrder order) {
+        return categories.reorder(order);
+    }
+
     @PutMapping("/{id}")
     public CategoryView rename(@PathVariable long id, @Valid @RequestBody CategoryForm form) {
         return categories.rename(id, form);

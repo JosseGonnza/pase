@@ -3,6 +3,7 @@ package io.github.jossegonnza.pase.costing;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.List;
 
 @Service
@@ -39,6 +40,19 @@ public class CategoryService {
         }
         category.rename(name);
         return CategoryView.from(category);
+    }
+
+    @Transactional
+    public List<CategoryView> reorder(CategoryOrder order) {
+        List<Category> all = categories.findAll();
+        List<Long> wanted = order.categoryIds();
+        boolean sameCategories = wanted.size() == all.size()
+                && new HashSet<>(wanted).equals(new HashSet<>(all.stream().map(Category::getId).toList()));
+        if (!sameCategories) {
+            throw new IllegalArgumentException("Send every category of the menu exactly once");
+        }
+        all.forEach(category -> category.moveTo(wanted.indexOf(category.getId())));
+        return list();
     }
 
     Category find(long id) {
