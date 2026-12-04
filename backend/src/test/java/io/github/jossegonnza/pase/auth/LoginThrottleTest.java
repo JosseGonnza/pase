@@ -28,4 +28,12 @@ class LoginThrottleTest extends ApiTest {
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists("Retry-After"));
     }
+
+    @Test
+    void doesNotCountTheStaffWhoSignInFromTheSameKitchen() throws Exception {
+        for (int cook = 0; cook < 6; cook++) {
+            mvc.perform(login("chef@brunch.club", PASSWORD).with(from("198.51.100.20")))
+                    .andExpect(status().isNoContent());
+        }
+    }
 }
