@@ -7,10 +7,12 @@ import io.github.jossegonnza.pase.support.PersistenceTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TenantIsolationTest extends PersistenceTest {
 
@@ -35,6 +37,20 @@ class TenantIsolationTest extends PersistenceTest {
             assertThat(ingredients.findAll()).isEmpty();
             return null;
         });
+    }
+
+    @Test
+    void withoutARestaurantNothingIsVisible() {
+        withoutRestaurant(() -> {
+            assertThat(ingredients.findAll()).isEmpty();
+            return null;
+        });
+    }
+
+    @Test
+    void withoutARestaurantNothingCanBeSaved() {
+        assertThatThrownBy(() -> withoutRestaurant(() -> ingredients.saveAndFlush(avocado())))
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     private static Ingredient avocado() {
