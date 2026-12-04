@@ -105,6 +105,14 @@ class DishTest {
         assertThat(eggLine.isRemovable()).isTrue();
     }
 
+    @Test
+    void preparationLinesAreNeverRemovable() {
+        Preparation guacamole = new Preparation("Guacamole", BaseUnit.G, new BigDecimal("500"));
+        DishLine guacamoleLine = new Dish("Nachos", new BigDecimal("9.50")).addLine(guacamole, new BigDecimal("80"));
+
+        assertThat(guacamoleLine.isRemovable()).isFalse();
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));
