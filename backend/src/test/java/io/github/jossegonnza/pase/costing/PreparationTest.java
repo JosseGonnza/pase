@@ -171,4 +171,18 @@ class PreparationTest {
         assertThatThrownBy(() -> mayonnaise.replaceLines(List.of(new RecipeLine(tunaMix, new BigDecimal("50")))))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void changesItsYieldAndKeepsItsMethod() {
+        Ingredient oil = new Ingredient("Sunflower oil", BaseUnit.ML,
+                new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("2.50"), new BigDecimal("100"));
+        Preparation mayonnaise = new Preparation("Mayonnaise", BaseUnit.G, new BigDecimal("250"));
+        mayonnaise.addLine(oil, new BigDecimal("200"));
+
+        mayonnaise.changeYield(new BigDecimal("200"));
+        mayonnaise.describeMethod("Emulsify the oil slowly into the yolks.");
+
+        assertThat(mayonnaise.costPerBaseUnit()).isEqualByComparingTo(new BigDecimal("0.0025"));
+        assertThat(mayonnaise.getMethod()).contains("Emulsify the oil slowly into the yolks.");
+    }
 }
