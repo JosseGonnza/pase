@@ -10,9 +10,11 @@ import java.util.List;
 public class CategoryService {
 
     private final CategoryRepository categories;
+    private final DishRepository dishes;
 
-    public CategoryService(CategoryRepository categories) {
+    public CategoryService(CategoryRepository categories, DishRepository dishes) {
         this.categories = categories;
+        this.dishes = dishes;
     }
 
     @Transactional(readOnly = true)
@@ -53,6 +55,13 @@ public class CategoryService {
         }
         all.forEach(category -> category.moveTo(wanted.indexOf(category.getId())));
         return list();
+    }
+
+    @Transactional
+    public void delete(long id) {
+        Category category = find(id);
+        dishes.findByCategory(category).forEach(dish -> dish.setCategory(null));
+        categories.delete(category);
     }
 
     Category find(long id) {
