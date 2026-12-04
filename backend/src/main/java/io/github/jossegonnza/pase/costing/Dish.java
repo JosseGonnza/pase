@@ -93,6 +93,11 @@ public class Dish {
         return line;
     }
 
+    public void clearLines() {
+        lines.clear();
+        unpublish();
+    }
+
     public void publish() {
         if (lines.isEmpty()) {
             throw new IllegalStateException("A dish without lines cannot be published");
