@@ -21,6 +21,9 @@ public class DishLine {
         return component.costPerBaseUnit().multiply(quantity);
     }
 
+    public void setRemovable(boolean removable) {
+    }
+
     public boolean isRemovable() {
         return removable;
     }
