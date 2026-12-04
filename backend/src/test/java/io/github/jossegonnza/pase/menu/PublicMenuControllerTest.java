@@ -14,12 +14,14 @@ import io.github.jossegonnza.pase.support.ApiTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 
 import java.math.BigDecimal;
 
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -107,6 +109,14 @@ class PublicMenuControllerTest extends ApiTest {
                 .andExpect(jsonPath("$.sections[1].dishes[0].lines[0].name").value("Tuna mix"))
                 .andExpect(jsonPath("$.sections[1].dishes[0].lines[0].removable").value(false))
                 .andExpect(jsonPath("$.sections[1].dishes[0].lines[0].allergens", containsInAnyOrder("EGGS", "FISH")));
+    }
+
+    @Test
+    void answersNotFoundWithAProblemDetailForAnUnknownRestaurant() throws Exception {
+        mvc.perform(get("/api/public/restaurants/nowhere/menu"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(404));
     }
 
     private Ingredient ingredient(String name, BaseUnit unit, String pricePerKiloOrUnit, Allergen... allergens) {
