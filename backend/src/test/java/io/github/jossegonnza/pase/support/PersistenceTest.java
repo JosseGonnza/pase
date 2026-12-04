@@ -2,7 +2,7 @@ package io.github.jossegonnza.pase.support;
 
 import io.github.jossegonnza.pase.TestcontainersConfiguration;
 import io.github.jossegonnza.pase.tenancy.RestaurantTenantResolver;
-import io.github.jossegonnza.pase.tenancy.TenantContext;
+import io.github.jossegonnza.pase.tenancy.TenantScope;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -15,7 +15,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.util.function.Supplier;
 
 @DataJpaTest
-@Import({TestcontainersConfiguration.class, RestaurantTenantResolver.class})
+@Import({TestcontainersConfiguration.class, RestaurantTenantResolver.class, TenantScope.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 public abstract class PersistenceTest {
 
@@ -25,15 +25,16 @@ public abstract class PersistenceTest {
     @Autowired
     private TransactionTemplate transaction;
 
+    @Autowired
+    private TenantScope tenantScope;
+
     @BeforeEach
     void cleanDatabase() {
-        jdbc.execute("TRUNCATE restaurants RESTART IDENTITY CASCADE");
+        TestDatabase.clean(jdbc);
     }
 
     protected long insertRestaurant(String name, String slug, String vatRate, String targetFoodCost) {
-        return jdbc.queryForObject(
-                "INSERT INTO restaurants (name, slug, vat_rate, target_food_cost) VALUES (?, ?, ?::numeric, ?::numeric) RETURNING id",
-                Long.class, name, slug, vatRate, targetFoodCost);
+        return TestDatabase.insertRestaurant(jdbc, name, slug, vatRate, targetFoodCost);
     }
 
     protected <T> T withoutRestaurant(Supplier<T> work) {
@@ -41,11 +42,6 @@ public abstract class PersistenceTest {
     }
 
     protected <T> T inRestaurant(long restaurantId, Supplier<T> work) {
-        TenantContext.set(restaurantId);
-        try {
-            return transaction.execute(status -> work.get());
-        } finally {
-            TenantContext.clear();
-        }
+        return tenantScope.inRestaurant(restaurantId, work);
     }
 }
