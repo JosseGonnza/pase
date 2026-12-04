@@ -1,8 +1,11 @@
 package io.github.jossegonnza.pase.costing;
 
 import io.github.jossegonnza.pase.restaurant.CurrentRestaurant;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class DishService {
@@ -20,11 +23,28 @@ public class DishService {
         this.restaurant = restaurant;
     }
 
+    @Transactional(readOnly = true)
+    public List<DishSummary> list() {
+        RestaurantSettings settings = restaurant.settings();
+        return dishes.findByArchivedFalse(Sort.by("name")).stream()
+                .map(dish -> DishSummary.of(dish, settings))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public DishView show(long id) {
+        return DishView.of(find(id), restaurant.settings());
+    }
+
     @Transactional
     public DishView create(DishForm form) {
         Dish dish = new Dish(form.name().strip(), form.salePrice());
         fill(dish, form);
         return DishView.of(dishes.save(dish), restaurant.settings());
+    }
+
+    private Dish find(long id) {
+        return dishes.findById(id).orElseThrow(() -> new DishNotFoundException(id));
     }
 
     private void fill(Dish dish, DishForm form) {
