@@ -16,10 +16,16 @@ class DishTest {
             new BigDecimal("30"), new BigDecimal("1"), new BigDecimal("7.50"), new BigDecimal("100"));
     private final Ingredient bacon = new Ingredient("Bacon", BaseUnit.G,
             new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("19.00"), new BigDecimal("100"));
+    private final RestaurantSettings settings = new RestaurantSettings(new BigDecimal("10"), new BigDecimal("30"));
 
     @Test
     void costPerPortionAddsItsLines() {
         assertThat(avocadoToast().costPerPortion()).isEqualByComparingTo(new BigDecimal("2.20"));
+    }
+
+    @Test
+    void netPriceRemovesVat() {
+        assertThat(avocadoToast().netPrice(settings)).isEqualByComparingTo(new BigDecimal("11.00"));
     }
 
     private Dish avocadoToast() {

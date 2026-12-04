@@ -24,4 +24,8 @@ public class Dish {
                 .map(DishLine::cost)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
+
+    public BigDecimal netPrice(RestaurantSettings settings) {
+        return salePrice;
+    }
 }
