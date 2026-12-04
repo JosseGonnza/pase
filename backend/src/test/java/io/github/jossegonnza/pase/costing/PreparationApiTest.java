@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 
 import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -62,6 +63,21 @@ class PreparationApiTest extends ApiTest {
                 .andExpect(jsonPath("$.lines[1].baseUnit").value("UNIT"))
                 .andExpect(jsonPath("$.lines[1].quantity").value(2))
                 .andExpect(jsonPath("$.lines[1].cost").value(0.5));
+    }
+
+    @Test
+    void listsThePreparationsAndShowsOneWithItsLines() throws Exception {
+        long mayonnaise = idOf(createMayonnaise());
+
+        mvc.perform(get("/api/preparations").session(signIn("chef@brunch.club", "brunch secret")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", contains("Mayonnaise")))
+                .andExpect(jsonPath("$[0].costPerBaseUnit").value(0.004))
+                .andExpect(jsonPath("$[0].allergens", contains("EGGS")));
+
+        mvc.perform(get("/api/preparations/{id}", mayonnaise).session(signIn("chef@brunch.club", "brunch secret")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lines[*].name", contains("Sunflower oil", "Egg")));
     }
 
     private ResultActions createMayonnaise() throws Exception {
