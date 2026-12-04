@@ -36,6 +36,6 @@ public class Dish {
     }
 
     public BigDecimal margin(RestaurantSettings settings) {
-        return BigDecimal.ZERO;
+        return netPrice(settings).subtract(costPerPortion());
     }
 }
