@@ -75,6 +75,18 @@ public abstract class ApiTest {
         return (MockHttpSession) mvc.perform(login(email, password)).andReturn().getRequest().getSession();
     }
 
+    protected RequestPostProcessor signedIn(String email, String password) throws Exception {
+        MockHttpSession session = signIn(email, password);
+        Cookie token = mvc.perform(get("/api/auth/csrf").session(session))
+                .andReturn().getResponse().getCookie("XSRF-TOKEN");
+        return request -> {
+            request.setSession(session);
+            request.setCookies(token);
+            request.addHeader("X-XSRF-TOKEN", token.getValue());
+            return request;
+        };
+    }
+
     protected <T> T inRestaurant(long restaurantId, Supplier<T> work) {
         return tenantScope.inRestaurant(restaurantId, work);
     }

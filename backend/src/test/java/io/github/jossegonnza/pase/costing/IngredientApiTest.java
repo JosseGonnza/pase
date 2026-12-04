@@ -5,11 +5,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import org.springframework.http.MediaType;
+
 import java.math.BigDecimal;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -59,5 +64,26 @@ class IngredientApiTest extends ApiTest {
                 .andExpect(jsonPath("$[0].family").value("VEGETABLES"))
                 .andExpect(jsonPath("$[0].emojis", hasItem("🧅")))
                 .andExpect(jsonPath("$[*].family", hasItem("FISH_SEAFOOD")));
+    }
+
+    @Test
+    void createsAnIngredientAsTheDeliveryNoteSaysIt() throws Exception {
+        mvc.perform(post("/api/ingredients").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Grated cheese", "emoji": "🧀", "baseUnit": "G", "purchaseFormat": "Bag",
+                                 "packCount": 6, "packSize": 500, "purchasePrice": 42.00, "yieldPercent": 100,
+                                 "allergens": ["MILK"]}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", matchesPattern(".*/api/ingredients/\\d+")))
+                .andExpect(jsonPath("$.name").value("Grated cheese"))
+                .andExpect(jsonPath("$.emoji").value("🧀"))
+                .andExpect(jsonPath("$.purchaseFormat").value("Bag"))
+                .andExpect(jsonPath("$.costPerBaseUnit").value(0.014))
+                .andExpect(jsonPath("$.allergens", contains("MILK")));
+
+        mvc.perform(get("/api/ingredients").session(signIn("chef@brunch.club", "brunch secret")))
+                .andExpect(jsonPath("$[*].name", hasItem("Grated cheese")));
     }
 }
