@@ -33,6 +33,11 @@ class DishTest {
         assertThat(avocadoToast().foodCostPercent(settings)).isEqualByComparingTo(new BigDecimal("20"));
     }
 
+    @Test
+    void marginIsNetPriceMinusCost() {
+        assertThat(avocadoToast().margin(settings)).isEqualByComparingTo(new BigDecimal("8.80"));
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));
