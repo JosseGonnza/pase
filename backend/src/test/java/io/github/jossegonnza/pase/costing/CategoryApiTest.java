@@ -10,6 +10,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -37,6 +38,17 @@ class CategoryApiTest extends ApiTest {
         create("Toasts");
 
         create("toasts").andExpect(status().isConflict());
+    }
+
+    @Test
+    void renamesACategory() throws Exception {
+        long toasts = idOf(create("Toasts"));
+
+        mvc.perform(put("/api/categories/{id}", toasts).with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Toasts and bruschettas\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Toasts and bruschettas"));
     }
 
     private ResultActions create(String name) throws Exception {
