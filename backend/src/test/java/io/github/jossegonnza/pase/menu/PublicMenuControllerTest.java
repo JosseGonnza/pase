@@ -14,6 +14,7 @@ import io.github.jossegonnza.pase.support.ApiTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
 import java.math.BigDecimal;
@@ -24,6 +25,7 @@ import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -144,6 +146,12 @@ class PublicMenuControllerTest extends ApiTest {
                 .doesNotContainIgnoringCase("margin")
                 .doesNotContainIgnoringCase("purchase")
                 .doesNotContainIgnoringCase("target");
+    }
+
+    @Test
+    void asksBrowsersAndProxiesNotToStoreTheMenu() throws Exception {
+        mvc.perform(get("/api/public/restaurants/brunch-club/menu"))
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"));
     }
 
     private Ingredient ingredient(String name, BaseUnit unit, String pricePerKiloOrUnit, Allergen... allergens) {
