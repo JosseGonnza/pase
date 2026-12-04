@@ -1,5 +1,6 @@
 package io.github.jossegonnza.pase.costing;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +17,16 @@ public class PreparationService {
         this.components = components;
     }
 
+    @Transactional(readOnly = true)
+    public List<PreparationSummary> list() {
+        return preparations.findByArchivedFalse(Sort.by("name")).stream().map(PreparationSummary::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PreparationView show(long id) {
+        return PreparationView.from(find(id));
+    }
+
     @Transactional
     public PreparationView create(PreparationForm form) {
         String name = form.name().strip();
@@ -26,6 +37,10 @@ public class PreparationService {
         preparation.describeMethod(form.method());
         preparation.replaceLines(recipe(form.lines()));
         return PreparationView.from(preparations.save(preparation));
+    }
+
+    private Preparation find(long id) {
+        return preparations.findById(id).orElseThrow(() -> new ComponentNotFoundException(id));
     }
 
     private List<RecipeLine> recipe(List<LineForm> lines) {
