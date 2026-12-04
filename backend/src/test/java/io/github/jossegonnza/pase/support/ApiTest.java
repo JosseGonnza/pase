@@ -8,9 +8,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.function.Supplier;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -33,6 +37,17 @@ public abstract class ApiTest {
 
     protected long insertRestaurant(String name, String slug, String vatRate, String targetFoodCost) {
         return TestDatabase.insertRestaurant(jdbc, name, slug, vatRate, targetFoodCost);
+    }
+
+    protected void insertUser(long restaurantId, String email, String password) {
+        TestDatabase.insertUser(jdbc, restaurantId, email, password, true);
+    }
+
+    protected MockHttpSession signIn(String email, String password) throws Exception {
+        return (MockHttpSession) mvc.perform(post("/api/auth/login").with(csrf())
+                        .param("username", email)
+                        .param("password", password))
+                .andReturn().getRequest().getSession();
     }
 
     protected <T> T inRestaurant(long restaurantId, Supplier<T> work) {

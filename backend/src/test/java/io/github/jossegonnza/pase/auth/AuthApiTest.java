@@ -1,16 +1,41 @@
 package io.github.jossegonnza.pase.auth;
 
 import io.github.jossegonnza.pase.support.ApiTest;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class AuthApiTest extends ApiTest {
+
+    private long brunchClub;
+
+    @BeforeEach
+    void createStaff() {
+        brunchClub = insertRestaurant("Brunch Club", "brunch-club", "10", "30");
+        insertUser(brunchClub, "chef@brunch.club", "correct horse battery staple");
+    }
 
     @Test
     void rejectsPrivateEndpointsWithoutASession() throws Exception {
         mvc.perform(get("/api/auth/me"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void signsInAndKnowsWhoIsInWhichRestaurant() throws Exception {
+        mvc.perform(post("/api/auth/login").with(csrf())
+                        .param("username", "chef@brunch.club")
+                        .param("password", "correct horse battery staple"))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/auth/me").session(signIn("chef@brunch.club", "correct horse battery staple")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("chef@brunch.club"))
+                .andExpect(jsonPath("$.restaurant").value("Brunch Club"));
     }
 }
