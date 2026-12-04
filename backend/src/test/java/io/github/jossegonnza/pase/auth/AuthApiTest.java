@@ -2,11 +2,13 @@ package io.github.jossegonnza.pase.auth;
 
 import io.github.jossegonnza.pase.support.ApiTest;
 import io.github.jossegonnza.pase.support.TestDatabase;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -39,6 +41,21 @@ class AuthApiTest extends ApiTest {
                         .param("username", "former@brunch.club")
                         .param("password", "still knows it"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void acceptsTheCsrfTokenThatTheBrowserReadsFromTheCookie() throws Exception {
+        Cookie token = mvc.perform(get("/api/auth/csrf"))
+                .andExpect(status().isNoContent())
+                .andReturn().getResponse().getCookie("XSRF-TOKEN");
+        assertThat(token).isNotNull();
+
+        mvc.perform(post("/api/auth/login")
+                        .cookie(token)
+                        .header("X-XSRF-TOKEN", token.getValue())
+                        .param("username", "chef@brunch.club")
+                        .param("password", "correct horse battery staple"))
+                .andExpect(status().isNoContent());
     }
 
     @Test
