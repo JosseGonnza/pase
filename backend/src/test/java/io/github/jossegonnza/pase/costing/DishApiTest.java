@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 
 import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -88,6 +89,34 @@ class DishApiTest extends ApiTest {
                 .andExpect(jsonPath("$.lines[0].substitute.allergens").isEmpty())
                 .andExpect(jsonPath("$.lines[3].removable").value(true))
                 .andExpect(jsonPath("$.lines[3].substitute").doesNotExist());
+    }
+
+    @Test
+    void listsTheDishesAsAMarginPanel() throws Exception {
+        long avocadoToast = idOf(createAvocadoToast());
+        mvc.perform(post("/api/dishes").with(signedIn("chef@brunch.club", "brunch secret"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"name": "Bacon toast", "salePrice": 3.30,
+                         "lines": [{"componentId": %d, "quantity": 80}, {"componentId": %d, "quantity": 50}]}
+                        """.formatted(bread, bacon)));
+
+        mvc.perform(get("/api/dishes").session(signIn("chef@brunch.club", "brunch secret")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", contains("Avocado toast", "Bacon toast")))
+                .andExpect(jsonPath("$[0].category").value("Toasts"))
+                .andExpect(jsonPath("$[0].overTarget").value(false))
+                .andExpect(jsonPath("$[1].category").doesNotExist())
+                .andExpect(jsonPath("$[1].costPerPortion").value(1.35))
+                .andExpect(jsonPath("$[1].foodCostPercent").value(45.0))
+                .andExpect(jsonPath("$[1].margin").value(1.65))
+                .andExpect(jsonPath("$[1].targetFoodCost").value(30))
+                .andExpect(jsonPath("$[1].overTarget").value(true));
+
+        mvc.perform(get("/api/dishes/{id}", avocadoToast).session(signIn("chef@brunch.club", "brunch secret")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.description").value("Smashed avocado on sourdough."))
+                .andExpect(jsonPath("$.lines[*].name", contains("Sourdough bread", "Avocado", "Egg", "Bacon")));
     }
 
     private ResultActions createAvocadoToast() throws Exception {
