@@ -30,7 +30,8 @@ Una receta, tres lectores: la cocina ve el coste real de cada plato, y la sala y
   - [x] Elaboraciones: recetas anidadas, alérgenos heredados y detección de ciclos
   - [x] Platos: coste por ración, food cost, margen y objetivo
   - [x] Platos: líneas que se pueden quitar, alternativas y publicación
-- [ ] Persistencia y API REST
+- [x] Persistencia: entidades JPA, migraciones con Flyway y aislamiento entre restaurantes con `@TenantId`
+- [ ] API REST
 - [ ] Pantallas de gestión y carta pública
 - [ ] Inicio de sesión y aislamiento entre restaurantes
 - [ ] Despliegue
