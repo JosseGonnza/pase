@@ -63,6 +63,11 @@ public class DishService {
         return DishView.of(dish, restaurant.settings());
     }
 
+    @Transactional
+    public void archive(long id) {
+        find(id).archive();
+    }
+
     private Dish find(long id) {
         return dishes.findById(id).orElseThrow(() -> new DishNotFoundException(id));
     }
