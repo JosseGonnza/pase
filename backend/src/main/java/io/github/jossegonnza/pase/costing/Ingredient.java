@@ -43,17 +43,9 @@ public class Ingredient extends Component {
     public Ingredient(String name, BaseUnit baseUnit, BigDecimal packCount, BigDecimal packSize,
                       BigDecimal purchasePrice, BigDecimal yieldPercent) {
         super(name, baseUnit);
-        if (packCount.signum() <= 0 || packSize.signum() <= 0) {
-            throw new IllegalArgumentException("Pack count and pack size must be greater than 0");
-        }
-        requireNonNegative(purchasePrice);
-        if (yieldPercent.signum() <= 0 || yieldPercent.compareTo(HUNDRED) > 0) {
-            throw new IllegalArgumentException("Yield must be greater than 0 and at most 100");
-        }
-        this.packCount = packCount;
-        this.packSize = packSize;
-        this.purchasePrice = purchasePrice;
-        this.yieldPercent = yieldPercent;
+        changePack(packCount, packSize);
+        changePurchasePrice(purchasePrice);
+        changeYield(yieldPercent);
     }
 
     @Override
@@ -89,6 +81,21 @@ public class Ingredient extends Component {
 
     public BigDecimal getYieldPercent() {
         return yieldPercent;
+    }
+
+    public void changePack(BigDecimal packCount, BigDecimal packSize) {
+        if (packCount.signum() <= 0 || packSize.signum() <= 0) {
+            throw new IllegalArgumentException("Pack count and pack size must be greater than 0");
+        }
+        this.packCount = packCount;
+        this.packSize = packSize;
+    }
+
+    public void changeYield(BigDecimal yieldPercent) {
+        if (yieldPercent.signum() <= 0 || yieldPercent.compareTo(HUNDRED) > 0) {
+            throw new IllegalArgumentException("Yield must be greater than 0 and at most 100");
+        }
+        this.yieldPercent = yieldPercent;
     }
 
     public void changePurchasePrice(BigDecimal purchasePrice) {
