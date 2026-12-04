@@ -2,6 +2,7 @@ package io.github.jossegonnza.pase.costing;
 
 import java.math.BigDecimal;
 import java.util.Optional;
+import java.util.Set;
 
 public class DishLine {
 
@@ -44,6 +45,14 @@ public class DishLine {
         }
         this.substitute = substitute;
         this.substituteQuantity = substituteQuantity;
+    }
+
+    public Set<Allergen> allergens() {
+        return Set.of();
+    }
+
+    public Set<Allergen> substituteAllergens() {
+        return Set.of();
     }
 
     public Optional<BigDecimal> substituteCost() {
