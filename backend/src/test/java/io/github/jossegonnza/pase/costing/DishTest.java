@@ -279,6 +279,14 @@ class DishTest {
         assertThat(toast.isPublished()).isFalse();
     }
 
+    @Test
+    void rejectsASubstituteQuantityWithoutASubstitute() {
+        DishLine bread = avocadoToast().getLines().getFirst();
+
+        assertThatThrownBy(() -> bread.setSubstitute(null, new BigDecimal("60")))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));
