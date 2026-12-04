@@ -19,6 +19,9 @@ public class Ingredient {
         if (packCount.signum() <= 0 || packSize.signum() <= 0) {
             throw new IllegalArgumentException("Pack count and pack size must be greater than 0");
         }
+        if (purchasePrice.signum() < 0) {
+            throw new IllegalArgumentException("Purchase price cannot be negative");
+        }
         if (yieldPercent.signum() <= 0 || yieldPercent.compareTo(HUNDRED) > 0) {
             throw new IllegalArgumentException("Yield must be greater than 0 and at most 100");
         }
