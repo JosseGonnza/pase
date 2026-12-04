@@ -98,6 +98,14 @@ class IngredientTest {
         assertThat(oil.costPerBaseUnit()).isEqualByComparingTo(new BigDecimal("0.004"));
     }
 
+    @Test
+    void rejectsChangingToANegativePurchasePrice() {
+        Ingredient oil = ingredient("1", "1000", "2.50", "100");
+
+        assertThatThrownBy(() -> oil.changePurchasePrice(new BigDecimal("-1.00")))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private static Ingredient ingredient(String packCount, String packSize, String purchasePrice, String yieldPercent) {
         return new Ingredient("Test ingredient", BaseUnit.G, new BigDecimal(packCount), new BigDecimal(packSize),
                 new BigDecimal(purchasePrice), new BigDecimal(yieldPercent));
