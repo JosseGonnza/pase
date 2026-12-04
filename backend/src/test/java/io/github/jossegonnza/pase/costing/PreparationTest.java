@@ -46,6 +46,18 @@ class PreparationTest {
         assertThat(mayonnaise.allergens()).containsExactlyInAnyOrder(Allergen.EGGS, Allergen.MUSTARD);
     }
 
+    @Test
+    void allergensComeFromNestedPreparations() {
+        egg.addAllergen(Allergen.EGGS);
+        tuna.addAllergen(Allergen.FISH);
+        Preparation tunaMix = new Preparation("Tuna mix", BaseUnit.G, new BigDecimal("500"));
+        tunaMix.addLine(mayonnaise(), new BigDecimal("100"));
+        tunaMix.addLine(tuna, new BigDecimal("350"));
+        tunaMix.addLine(redOnion, new BigDecimal("50"));
+
+        assertThat(tunaMix.allergens()).containsExactlyInAnyOrder(Allergen.EGGS, Allergen.FISH);
+    }
+
     private Preparation mayonnaise() {
         Preparation mayonnaise = new Preparation("Mayonnaise", BaseUnit.G, new BigDecimal("250"));
         mayonnaise.addLine(sunflowerOil, new BigDecimal("200"));
