@@ -40,6 +40,9 @@ public class Dish {
     }
 
     public void publish() {
+        if (lines.isEmpty()) {
+            throw new IllegalStateException("A dish without lines cannot be published");
+        }
         published = true;
     }
 
