@@ -51,6 +51,17 @@ class CategoryApiTest extends ApiTest {
                 .andExpect(jsonPath("$.name").value("Toasts and bruschettas"));
     }
 
+    @Test
+    void refusesToRenameACategoryWithANameAlreadyTaken() throws Exception {
+        create("Toasts");
+        long sandwiches = idOf(create("Sandwiches"));
+
+        mvc.perform(put("/api/categories/{id}", sandwiches).with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"TOASTS\"}"))
+                .andExpect(status().isConflict());
+    }
+
     private ResultActions create(String name) throws Exception {
         return mvc.perform(post("/api/categories").with(signedIn("chef@brunch.club", "brunch secret"))
                 .contentType(MediaType.APPLICATION_JSON)
