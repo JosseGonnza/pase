@@ -36,6 +36,9 @@ public class DishLine {
     }
 
     public void setSubstitute(Component substitute, BigDecimal substituteQuantity) {
+        if (substitute == component) {
+            throw new IllegalArgumentException("A substitute must be a different component");
+        }
         this.substitute = substitute;
         this.substituteQuantity = substituteQuantity;
     }
