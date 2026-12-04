@@ -66,6 +66,9 @@ public class Ingredient extends Component {
         return true;
     }
 
+    public void changePurchasePrice(BigDecimal purchasePrice) {
+    }
+
     public void addAllergen(Allergen allergen) {
         allergens.add(allergen);
     }

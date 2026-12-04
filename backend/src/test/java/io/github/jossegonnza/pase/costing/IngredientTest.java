@@ -89,6 +89,15 @@ class IngredientTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void changingThePurchasePriceChangesTheCost() {
+        Ingredient oil = ingredient("1", "1000", "2.50", "100");
+
+        oil.changePurchasePrice(new BigDecimal("4.00"));
+
+        assertThat(oil.costPerBaseUnit()).isEqualByComparingTo(new BigDecimal("0.004"));
+    }
+
     private static Ingredient ingredient(String packCount, String packSize, String purchasePrice, String yieldPercent) {
         return new Ingredient("Test ingredient", BaseUnit.G, new BigDecimal(packCount), new BigDecimal(packSize),
                 new BigDecimal(purchasePrice), new BigDecimal(yieldPercent));
