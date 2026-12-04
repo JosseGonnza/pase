@@ -12,13 +12,32 @@ class PreparationTest {
             new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("2.50"), new BigDecimal("100"));
     private final Ingredient egg = new Ingredient("Egg", BaseUnit.UNIT,
             new BigDecimal("30"), new BigDecimal("1"), new BigDecimal("6.90"), new BigDecimal("100"));
+    private final Ingredient tuna = new Ingredient("Canned tuna", BaseUnit.G,
+            new BigDecimal("1"), new BigDecimal("900"), new BigDecimal("9.00"), new BigDecimal("100"));
+    private final Ingredient redOnion = new Ingredient("Red onion", BaseUnit.G,
+            new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("2.00"), new BigDecimal("80"));
 
     @Test
     void costPerBaseUnitDividesLinesCostByYield() {
+        Preparation mayonnaise = mayonnaise();
+
+        assertThat(mayonnaise.costPerBaseUnit()).isEqualByComparingTo(new BigDecimal("0.00384"));
+    }
+
+    @Test
+    void costPerBaseUnitIncludesNestedPreparations() {
+        Preparation tunaMix = new Preparation("Tuna mix", BaseUnit.G, new BigDecimal("500"));
+        tunaMix.addLine(mayonnaise(), new BigDecimal("100"));
+        tunaMix.addLine(tuna, new BigDecimal("350"));
+        tunaMix.addLine(redOnion, new BigDecimal("50"));
+
+        assertThat(tunaMix.costPerBaseUnit()).isEqualByComparingTo(new BigDecimal("0.008018"));
+    }
+
+    private Preparation mayonnaise() {
         Preparation mayonnaise = new Preparation("Mayonnaise", BaseUnit.G, new BigDecimal("250"));
         mayonnaise.addLine(sunflowerOil, new BigDecimal("200"));
         mayonnaise.addLine(egg, new BigDecimal("2"));
-
-        assertThat(mayonnaise.costPerBaseUnit()).isEqualByComparingTo(new BigDecimal("0.00384"));
+        return mayonnaise;
     }
 }
