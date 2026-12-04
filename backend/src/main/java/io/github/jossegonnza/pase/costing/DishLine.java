@@ -22,6 +22,9 @@ public class DishLine {
     }
 
     public void setRemovable(boolean removable) {
+        if (removable && !component.isRemovableByDefault()) {
+            throw new IllegalArgumentException("A preparation cannot be removed from a dish");
+        }
         this.removable = removable;
     }
 
