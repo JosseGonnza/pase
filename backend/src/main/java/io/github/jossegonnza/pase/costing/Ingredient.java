@@ -128,6 +128,11 @@ public class Ingredient extends Component {
         allergens.add(allergen);
     }
 
+    public void replaceAllergens(Set<Allergen> newAllergens) {
+        allergens.clear();
+        allergens.addAll(newAllergens);
+    }
+
     @Override
     public Set<Allergen> allergens() {
         return Collections.unmodifiableSet(allergens);
