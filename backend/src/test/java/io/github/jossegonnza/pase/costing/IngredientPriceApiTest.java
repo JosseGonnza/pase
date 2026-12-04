@@ -8,8 +8,10 @@ import org.springframework.http.MediaType;
 
 import java.math.BigDecimal;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -64,5 +66,20 @@ class IngredientPriceApiTest extends ApiTest {
     private static Ingredient perKilo(String name, String price, String yieldPercent) {
         return new Ingredient(name, BaseUnit.G, BigDecimal.ONE, new BigDecimal("1000"),
                 new BigDecimal(price), new BigDecimal(yieldPercent));
+    }
+
+    @Test
+    void cannotTouchTheIngredientsOfAnotherRestaurant() throws Exception {
+        long menuHouse = insertRestaurant("Menu House", "menu-house", "10", "32");
+        long lentilsId = inRestaurant(menuHouse, () -> ingredients.save(perKilo("Lentils", "3.00", "100")).getId());
+
+        mvc.perform(patch("/api/ingredients/{id}/price", lentilsId).with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"purchasePrice\": 0.01}"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+
+        BigDecimal price = inRestaurant(menuHouse, () -> ingredients.findById(lentilsId).orElseThrow().getPurchasePrice());
+        assertThat(price).isEqualByComparingTo("3.00");
     }
 }
