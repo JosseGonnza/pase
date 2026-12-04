@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Entity
@@ -22,6 +23,7 @@ import java.util.Set;
 public class Preparation extends Component {
 
     private BigDecimal yieldQuantity;
+    private String method;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "preparation_id", nullable = false)
@@ -36,10 +38,26 @@ public class Preparation extends Component {
         if (baseUnit == BaseUnit.UNIT) {
             throw new IllegalArgumentException("A preparation is measured in grams or millilitres");
         }
+        changeYield(yieldQuantity);
+    }
+
+    public void changeYield(BigDecimal yieldQuantity) {
         if (yieldQuantity.signum() <= 0) {
             throw new IllegalArgumentException("Yield quantity must be greater than 0");
         }
         this.yieldQuantity = yieldQuantity;
+    }
+
+    public BigDecimal getYieldQuantity() {
+        return yieldQuantity;
+    }
+
+    public void describeMethod(String method) {
+        this.method = method;
+    }
+
+    public Optional<String> getMethod() {
+        return Optional.ofNullable(method);
     }
 
     public void addLine(Component component, BigDecimal quantity) {
