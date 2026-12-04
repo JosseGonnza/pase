@@ -17,6 +17,10 @@ public class LoginAttempts {
         return bucketFor(address).tryConsumeAndReturnRemaining(1);
     }
 
+    public void forgive(String address) {
+        bucketFor(address).addTokens(1);
+    }
+
     private Bucket bucketFor(String address) {
         return buckets.computeIfAbsent(address, ignored -> Bucket.builder()
                 .addLimit(limit -> limit.capacity(5).refillGreedy(5, Duration.ofMinutes(1)))
