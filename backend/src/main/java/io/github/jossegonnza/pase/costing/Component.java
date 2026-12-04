@@ -5,8 +5,11 @@ import java.util.Set;
 
 public abstract class Component {
 
-    private final String name;
-    private final BaseUnit baseUnit;
+    private String name;
+    private BaseUnit baseUnit;
+
+    protected Component() {
+    }
 
     protected Component(String name, BaseUnit baseUnit) {
         this.name = name;

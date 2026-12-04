@@ -12,11 +12,14 @@ public class Dish {
 
     private static final BigDecimal HUNDRED = new BigDecimal("100");
 
-    private final String name;
-    private final BigDecimal salePrice;
-    private final List<DishLine> lines = new ArrayList<>();
+    private String name;
+    private BigDecimal salePrice;
+    private List<DishLine> lines = new ArrayList<>();
     private BigDecimal targetFoodCost;
     private boolean published;
+
+    protected Dish() {
+    }
 
     public Dish(String name, BigDecimal salePrice) {
         if (salePrice.signum() <= 0) {

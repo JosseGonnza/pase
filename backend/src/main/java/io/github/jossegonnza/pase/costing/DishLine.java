@@ -6,11 +6,14 @@ import java.util.Set;
 
 public class DishLine {
 
-    private final Component component;
-    private final BigDecimal quantity;
+    private Component component;
+    private BigDecimal quantity;
     private boolean removable;
     private Component substitute;
     private BigDecimal substituteQuantity;
+
+    protected DishLine() {
+    }
 
     public DishLine(Component component, BigDecimal quantity) {
         if (quantity.signum() <= 0) {

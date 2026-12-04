@@ -10,8 +10,11 @@ import java.util.Set;
 
 public class Preparation extends Component {
 
-    private final BigDecimal yieldQuantity;
-    private final List<PreparationLine> lines = new ArrayList<>();
+    private BigDecimal yieldQuantity;
+    private List<PreparationLine> lines = new ArrayList<>();
+
+    protected Preparation() {
+    }
 
     public Preparation(String name, BaseUnit baseUnit, BigDecimal yieldQuantity) {
         super(name, baseUnit);

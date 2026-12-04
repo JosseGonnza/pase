@@ -10,11 +10,14 @@ public class Ingredient extends Component {
 
     private static final BigDecimal HUNDRED = new BigDecimal("100");
 
-    private final BigDecimal packCount;
-    private final BigDecimal packSize;
-    private final BigDecimal purchasePrice;
-    private final BigDecimal yieldPercent;
-    private final Set<Allergen> allergens = EnumSet.noneOf(Allergen.class);
+    private BigDecimal packCount;
+    private BigDecimal packSize;
+    private BigDecimal purchasePrice;
+    private BigDecimal yieldPercent;
+    private Set<Allergen> allergens = EnumSet.noneOf(Allergen.class);
+
+    protected Ingredient() {
+    }
 
     public Ingredient(String name, BaseUnit baseUnit, BigDecimal packCount, BigDecimal packSize,
                       BigDecimal purchasePrice, BigDecimal yieldPercent) {

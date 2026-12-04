@@ -5,8 +5,11 @@ import java.util.Set;
 
 public class PreparationLine {
 
-    private final Component component;
-    private final BigDecimal quantity;
+    private Component component;
+    private BigDecimal quantity;
+
+    protected PreparationLine() {
+    }
 
     public PreparationLine(Component component, BigDecimal quantity) {
         if (quantity.signum() <= 0) {
