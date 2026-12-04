@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -166,6 +167,18 @@ class IngredientApiTest extends ApiTest {
                 .andExpect(jsonPath("$.name").value("Hass avocado"))
                 .andExpect(jsonPath("$.purchaseFormat").value("Box"))
                 .andExpect(jsonPath("$.costPerBaseUnit").value(0.016));
+    }
+
+    @Test
+    void tellsWhichFieldsAreWrong() throws Exception {
+        mvc.perform(post("/api/ingredients").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "", "baseUnit": "G", "packSize": 1000, "purchasePrice": 6.00,
+                                 "yieldPercent": 0}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field", containsInAnyOrder("name", "yieldPercent")));
     }
 
     private long idOf(String name) {
