@@ -82,6 +82,13 @@ class DishTest {
         assertThat(toast.isOverTarget(settings)).isFalse();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-12.10"})
+    void rejectsNonPositiveSalePrice(String salePrice) {
+        assertThatThrownBy(() -> new Dish("Avocado toast", new BigDecimal(salePrice)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));
