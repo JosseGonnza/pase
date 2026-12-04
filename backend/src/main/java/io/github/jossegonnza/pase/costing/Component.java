@@ -5,6 +5,7 @@ import java.util.Set;
 
 public abstract class Component {
 
+    private Long id;
     private String name;
     private BaseUnit baseUnit;
 
@@ -14,6 +15,10 @@ public abstract class Component {
     protected Component(String name, BaseUnit baseUnit) {
         this.name = name;
         this.baseUnit = baseUnit;
+    }
+
+    public Long getId() {
+        return id;
     }
 
     public abstract BigDecimal costPerBaseUnit();
