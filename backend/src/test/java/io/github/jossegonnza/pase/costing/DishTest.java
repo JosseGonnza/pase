@@ -89,6 +89,15 @@ class DishTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-80"})
+    void rejectsNonPositiveLineQuantity(String quantity) {
+        Dish toast = avocadoToast();
+
+        assertThatThrownBy(() -> toast.addLine(bread, new BigDecimal(quantity)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));
