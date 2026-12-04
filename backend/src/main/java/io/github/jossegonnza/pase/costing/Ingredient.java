@@ -5,6 +5,8 @@ import java.math.MathContext;
 
 public class Ingredient {
 
+    private static final BigDecimal HUNDRED = new BigDecimal("100");
+
     private final String name;
     private final BaseUnit baseUnit;
     private final BigDecimal packCount;
@@ -14,6 +16,9 @@ public class Ingredient {
 
     public Ingredient(String name, BaseUnit baseUnit, BigDecimal packCount, BigDecimal packSize,
                       BigDecimal purchasePrice, BigDecimal yieldPercent) {
+        if (yieldPercent.signum() <= 0 || yieldPercent.compareTo(HUNDRED) > 0) {
+            throw new IllegalArgumentException("Yield must be greater than 0 and at most 100");
+        }
         this.name = name;
         this.baseUnit = baseUnit;
         this.packCount = packCount;
