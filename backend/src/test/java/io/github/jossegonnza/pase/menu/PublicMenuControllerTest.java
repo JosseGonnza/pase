@@ -18,6 +18,7 @@ import org.springframework.http.MediaType;
 
 import java.math.BigDecimal;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
@@ -132,6 +133,17 @@ class PublicMenuControllerTest extends ApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.restaurant").value("Menu House"))
                 .andExpect(jsonPath("$.sections[*].dishes[*].name", contains("Lentil stew")));
+    }
+
+    @Test
+    void neverExposesCostsOrMargins() throws Exception {
+        String body = mvc.perform(get("/api/public/restaurants/brunch-club/menu"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(body).doesNotContainIgnoringCase("cost")
+                .doesNotContainIgnoringCase("margin")
+                .doesNotContainIgnoringCase("purchase")
+                .doesNotContainIgnoringCase("target");
     }
 
     private Ingredient ingredient(String name, BaseUnit unit, String pricePerKiloOrUnit, Allergen... allergens) {
