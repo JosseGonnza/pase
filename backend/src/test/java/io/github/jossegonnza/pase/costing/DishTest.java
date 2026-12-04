@@ -28,6 +28,11 @@ class DishTest {
         assertThat(avocadoToast().netPrice(settings)).isEqualByComparingTo(new BigDecimal("11.00"));
     }
 
+    @Test
+    void foodCostIsCostOverNetPrice() {
+        assertThat(avocadoToast().foodCostPercent(settings)).isEqualByComparingTo(new BigDecimal("20"));
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));

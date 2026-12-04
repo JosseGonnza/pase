@@ -30,4 +30,8 @@ public class Dish {
         BigDecimal vatMultiplier = BigDecimal.ONE.add(settings.vatRate().movePointLeft(2));
         return salePrice.divide(vatMultiplier, MathContext.DECIMAL64);
     }
+
+    public BigDecimal foodCostPercent(RestaurantSettings settings) {
+        return BigDecimal.ZERO;
+    }
 }
