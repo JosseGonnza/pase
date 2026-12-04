@@ -38,6 +38,14 @@ class DishTest {
         assertThat(avocadoToast().margin(settings)).isEqualByComparingTo(new BigDecimal("8.80"));
     }
 
+    @Test
+    void isOverTargetWhenFoodCostExceedsTheRestaurantTarget() {
+        RestaurantSettings strictRestaurant = new RestaurantSettings(new BigDecimal("10"), new BigDecimal("15"));
+
+        assertThat(avocadoToast().isOverTarget(strictRestaurant)).isTrue();
+        assertThat(avocadoToast().isOverTarget(settings)).isFalse();
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));

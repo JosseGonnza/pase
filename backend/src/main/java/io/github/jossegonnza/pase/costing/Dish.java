@@ -38,4 +38,8 @@ public class Dish {
     public BigDecimal margin(RestaurantSettings settings) {
         return netPrice(settings).subtract(costPerPortion());
     }
+
+    public boolean isOverTarget(RestaurantSettings settings) {
+        return false;
+    }
 }
