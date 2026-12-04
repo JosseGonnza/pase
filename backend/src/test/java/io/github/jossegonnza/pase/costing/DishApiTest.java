@@ -145,6 +145,29 @@ class DishApiTest extends ApiTest {
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
     }
 
+    @Test
+    void editsADishWithoutTakingItOffTheMenu() throws Exception {
+        long avocadoToast = idOf(createAvocadoToast());
+        publish(avocadoToast, true);
+
+        mvc.perform(put("/api/dishes/{id}", avocadoToast).with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Avocado and bacon toast", "salePrice": 13.20, "targetFoodCost": 18,
+                                 "lines": [{"componentId": %d, "quantity": 80}, {"componentId": %d, "quantity": 60},
+                                           {"componentId": %d, "quantity": 50}]}
+                                """.formatted(bread, avocado, bacon)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Avocado and bacon toast"))
+                .andExpect(jsonPath("$.description").doesNotExist())
+                .andExpect(jsonPath("$.categoryId").doesNotExist())
+                .andExpect(jsonPath("$.published").value(true))
+                .andExpect(jsonPath("$.costPerPortion").value(1.95))
+                .andExpect(jsonPath("$.foodCostPercent").value(16.3))
+                .andExpect(jsonPath("$.overTarget").value(false))
+                .andExpect(jsonPath("$.allergens", contains("GLUTEN")));
+    }
+
     private ResultActions publish(long dish, boolean published) throws Exception {
         return mvc.perform(put("/api/dishes/{id}/published", dish).with(signedIn("chef@brunch.club", "brunch secret"))
                 .contentType(MediaType.APPLICATION_JSON)
