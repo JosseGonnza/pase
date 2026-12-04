@@ -1,0 +1,18 @@
+package io.github.jossegonnza.pase.costing;
+
+import java.math.BigDecimal;
+
+public class DishLine {
+
+    private final Component component;
+    private final BigDecimal quantity;
+
+    public DishLine(Component component, BigDecimal quantity) {
+        this.component = component;
+        this.quantity = quantity;
+    }
+
+    public BigDecimal cost() {
+        return component.costPerBaseUnit().multiply(quantity);
+    }
+}

@@ -1,0 +1,25 @@
+package io.github.jossegonnza.pase.costing;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Dish {
+
+    private final String name;
+    private final BigDecimal salePrice;
+    private final List<DishLine> lines = new ArrayList<>();
+
+    public Dish(String name, BigDecimal salePrice) {
+        this.name = name;
+        this.salePrice = salePrice;
+    }
+
+    public void addLine(Component component, BigDecimal quantity) {
+        lines.add(new DishLine(component, quantity));
+    }
+
+    public BigDecimal costPerPortion() {
+        return BigDecimal.ZERO;
+    }
+}

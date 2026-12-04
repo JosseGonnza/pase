@@ -1,0 +1,33 @@
+package io.github.jossegonnza.pase.costing;
+
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class DishTest {
+
+    private final Ingredient bread = new Ingredient("Sourdough bread", BaseUnit.G,
+            new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("5.00"), new BigDecimal("100"));
+    private final Ingredient avocado = new Ingredient("Avocado", BaseUnit.G,
+            new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("6.00"), new BigDecimal("60"));
+    private final Ingredient egg = new Ingredient("Egg", BaseUnit.UNIT,
+            new BigDecimal("30"), new BigDecimal("1"), new BigDecimal("7.50"), new BigDecimal("100"));
+    private final Ingredient bacon = new Ingredient("Bacon", BaseUnit.G,
+            new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("19.00"), new BigDecimal("100"));
+
+    @Test
+    void costPerPortionAddsItsLines() {
+        assertThat(avocadoToast().costPerPortion()).isEqualByComparingTo(new BigDecimal("2.20"));
+    }
+
+    private Dish avocadoToast() {
+        Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
+        toast.addLine(bread, new BigDecimal("80"));
+        toast.addLine(avocado, new BigDecimal("60"));
+        toast.addLine(egg, new BigDecimal("1"));
+        toast.addLine(bacon, new BigDecimal("50"));
+        return toast;
+    }
+}
