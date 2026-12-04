@@ -91,6 +91,14 @@ class PreparationTest {
         assertThat(draft.allergens()).isEmpty();
     }
 
+    @Test
+    void rejectsContainingItself() {
+        Preparation mayonnaise = mayonnaise();
+
+        assertThatThrownBy(() -> mayonnaise.addLine(mayonnaise, new BigDecimal("10")))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private Preparation mayonnaise() {
         Preparation mayonnaise = new Preparation("Mayonnaise", BaseUnit.G, new BigDecimal("250"));
         mayonnaise.addLine(sunflowerOil, new BigDecimal("200"));
