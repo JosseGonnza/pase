@@ -22,6 +22,13 @@ public class UserAccount {
     protected UserAccount() {
     }
 
+    public UserAccount(long restaurantId, String email, String passwordHash) {
+        this.restaurantId = restaurantId;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.enabled = true;
+    }
+
     public Long getRestaurantId() {
         return restaurantId;
     }

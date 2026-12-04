@@ -24,6 +24,13 @@ public class Restaurant {
     protected Restaurant() {
     }
 
+    public Restaurant(String name, String slug, BigDecimal vatRate, BigDecimal targetFoodCost) {
+        this.name = name;
+        this.slug = slug;
+        this.vatRate = vatRate;
+        this.targetFoodCost = targetFoodCost;
+    }
+
     public Long getId() {
         return id;
     }
