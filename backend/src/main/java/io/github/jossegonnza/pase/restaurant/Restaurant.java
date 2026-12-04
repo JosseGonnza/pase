@@ -1,11 +1,20 @@
 package io.github.jossegonnza.pase.restaurant;
 
 import io.github.jossegonnza.pase.costing.RestaurantSettings;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 
+@Entity
+@Table(name = "restaurants")
 public class Restaurant {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
     private String slug;
@@ -20,6 +29,6 @@ public class Restaurant {
     }
 
     public RestaurantSettings settings() {
-        return null;
+        return new RestaurantSettings(vatRate, targetFoodCost);
     }
 }
