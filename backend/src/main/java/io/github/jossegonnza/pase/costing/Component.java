@@ -1,6 +1,7 @@
 package io.github.jossegonnza.pase.costing;
 
 import java.math.BigDecimal;
+import java.util.Set;
 
 public abstract class Component {
 
@@ -13,4 +14,6 @@ public abstract class Component {
     }
 
     public abstract BigDecimal costPerBaseUnit();
+
+    public abstract Set<Allergen> allergens();
 }

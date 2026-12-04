@@ -44,6 +44,15 @@ class IngredientTest {
         assertThat(salt.costPerBaseUnit()).isEqualByComparingTo(BigDecimal.ZERO);
     }
 
+    @Test
+    void allergensAreTheOnesItContains() {
+        Ingredient mayonnaiseJar = ingredient("1", "1000", "6.00", "100");
+        mayonnaiseJar.addAllergen(Allergen.EGGS);
+        mayonnaiseJar.addAllergen(Allergen.MUSTARD);
+
+        assertThat(mayonnaiseJar.allergens()).containsExactlyInAnyOrder(Allergen.EGGS, Allergen.MUSTARD);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"0", "-5", "100.01"})
     void rejectsYieldOutsideZeroToHundred(String yieldPercent) {

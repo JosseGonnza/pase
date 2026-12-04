@@ -2,6 +2,8 @@ package io.github.jossegonnza.pase.costing;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.util.EnumSet;
+import java.util.Set;
 
 public class Ingredient extends Component {
 
@@ -11,6 +13,7 @@ public class Ingredient extends Component {
     private final BigDecimal packSize;
     private final BigDecimal purchasePrice;
     private final BigDecimal yieldPercent;
+    private final Set<Allergen> allergens = EnumSet.noneOf(Allergen.class);
 
     public Ingredient(String name, BaseUnit baseUnit, BigDecimal packCount, BigDecimal packSize,
                       BigDecimal purchasePrice, BigDecimal yieldPercent) {
@@ -34,5 +37,14 @@ public class Ingredient extends Component {
     public BigDecimal costPerBaseUnit() {
         BigDecimal usableQuantity = packCount.multiply(packSize).multiply(yieldPercent).movePointLeft(2);
         return purchasePrice.divide(usableQuantity, MathContext.DECIMAL64);
+    }
+
+    public void addAllergen(Allergen allergen) {
+        allergens.add(allergen);
+    }
+
+    @Override
+    public Set<Allergen> allergens() {
+        return Set.of();
     }
 }

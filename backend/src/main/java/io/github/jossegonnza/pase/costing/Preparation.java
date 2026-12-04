@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class Preparation extends Component {
 
@@ -25,5 +26,10 @@ public class Preparation extends Component {
                 .map(PreparationLine::cost)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         return linesCost.divide(yieldQuantity, MathContext.DECIMAL64);
+    }
+
+    @Override
+    public Set<Allergen> allergens() {
+        return Set.of();
     }
 }
