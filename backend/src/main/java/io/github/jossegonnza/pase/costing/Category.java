@@ -39,4 +39,8 @@ public class Category {
     public int getPosition() {
         return position;
     }
+
+    public void moveTo(int position) {
+        this.position = position;
+    }
 }
