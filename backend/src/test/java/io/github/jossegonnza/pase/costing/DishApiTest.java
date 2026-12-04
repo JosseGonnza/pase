@@ -12,7 +12,9 @@ import java.math.BigDecimal;
 
 import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -117,6 +119,36 @@ class DishApiTest extends ApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.description").value("Smashed avocado on sourdough."))
                 .andExpect(jsonPath("$.lines[*].name", contains("Sourdough bread", "Avocado", "Egg", "Bacon")));
+    }
+
+    @Test
+    void publishesADishOnThePublicMenuAndTakesItOff() throws Exception {
+        long avocadoToast = idOf(createAvocadoToast());
+
+        publish(avocadoToast, true).andExpect(status().isOk()).andExpect(jsonPath("$.published").value(true));
+        mvc.perform(get("/api/public/restaurants/brunch-club/menu"))
+                .andExpect(jsonPath("$.sections[0].dishes[*].name", contains("Avocado toast")));
+
+        publish(avocadoToast, false).andExpect(jsonPath("$.published").value(false));
+        mvc.perform(get("/api/public/restaurants/brunch-club/menu"))
+                .andExpect(jsonPath("$.sections").isEmpty());
+    }
+
+    @Test
+    void refusesToPublishADishWithoutLines() throws Exception {
+        long empty = idOf(mvc.perform(post("/api/dishes").with(signedIn("chef@brunch.club", "brunch secret"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\": \"Daily special\", \"salePrice\": 14.00, \"lines\": []}")));
+
+        publish(empty, true)
+                .andExpect(status().isConflict())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    private ResultActions publish(long dish, boolean published) throws Exception {
+        return mvc.perform(put("/api/dishes/{id}/published", dish).with(signedIn("chef@brunch.club", "brunch secret"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"published\": " + published + "}"));
     }
 
     private ResultActions createAvocadoToast() throws Exception {
