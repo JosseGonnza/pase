@@ -40,6 +40,10 @@ public class Category {
         return position;
     }
 
+    public void rename(String name) {
+        this.name = name;
+    }
+
     public void moveTo(int position) {
         this.position = position;
     }

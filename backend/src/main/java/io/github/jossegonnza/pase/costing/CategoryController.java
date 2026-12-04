@@ -3,7 +3,9 @@ package io.github.jossegonnza.pase.costing;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -24,6 +26,11 @@ public class CategoryController {
     @GetMapping
     public List<CategoryView> list() {
         return categories.list();
+    }
+
+    @PutMapping("/{id}")
+    public CategoryView rename(@PathVariable long id, @Valid @RequestBody CategoryForm form) {
+        return categories.rename(id, form);
     }
 
     @PostMapping
