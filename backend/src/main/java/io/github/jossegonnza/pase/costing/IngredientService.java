@@ -30,7 +30,7 @@ public class IngredientService {
     }
 
     @Transactional
-    public IngredientSummary create(NewIngredient request) {
+    public IngredientSummary create(IngredientForm request) {
         Ingredient ingredient = request.toIngredient();
         if (components.existsByNameIgnoreCase(ingredient.getName())) {
             throw new DuplicateNameException(ingredient.getName());

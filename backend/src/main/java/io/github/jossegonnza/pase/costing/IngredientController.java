@@ -29,7 +29,7 @@ public class IngredientController {
     }
 
     @PostMapping
-    public ResponseEntity<IngredientSummary> create(@Valid @RequestBody NewIngredient request) {
+    public ResponseEntity<IngredientSummary> create(@Valid @RequestBody IngredientForm request) {
         IngredientSummary created = ingredients.create(request);
         return ResponseEntity
                 .created(ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").build(created.id()))

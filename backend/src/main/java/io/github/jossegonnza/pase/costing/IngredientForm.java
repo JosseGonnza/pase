@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Set;
 
-public record NewIngredient(
+public record IngredientForm(
         @NotBlank @Size(max = 120) String name,
         String emoji,
         @NotNull BaseUnit baseUnit,
