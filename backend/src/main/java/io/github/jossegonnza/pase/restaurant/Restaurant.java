@@ -35,4 +35,13 @@ public class Restaurant {
     public RestaurantSettings settings() {
         return new RestaurantSettings(vatRate, targetFoodCost);
     }
+
+    public String getSlug() {
+        return slug;
+    }
+
+    public void changeSettings(BigDecimal vatRate, BigDecimal targetFoodCost) {
+        this.vatRate = vatRate;
+        this.targetFoodCost = targetFoodCost;
+    }
 }
