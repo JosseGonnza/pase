@@ -259,6 +259,15 @@ class DishTest {
         assertThat(toast.foodCostPercent(settings)).isCloseTo(new BigDecimal("18.33"), within(new BigDecimal("0.01")));
     }
 
+    @Test
+    void rejectsChangingTheSalePriceToZero() {
+        Dish toast = avocadoToast();
+
+        assertThatThrownBy(() -> toast.changeSalePrice(BigDecimal.ZERO))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(toast.getSalePrice()).isEqualByComparingTo("12.10");
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));
