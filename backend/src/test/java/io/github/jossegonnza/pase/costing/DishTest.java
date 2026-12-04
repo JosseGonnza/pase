@@ -5,6 +5,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -285,6 +286,22 @@ class DishTest {
 
         assertThatThrownBy(() -> bread.setSubstitute(null, new BigDecimal("60")))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void replacingTheLinesKeepsAPublishedDishOnTheMenu() {
+        Dish toast = avocadoToast();
+        toast.publish();
+
+        toast.replaceLines(List.of(
+                new DishRecipeLine(bread, new BigDecimal("80"), false, glutenFreeBread, new BigDecimal("60")),
+                new DishRecipeLine(avocado, new BigDecimal("60"), null, null, null)));
+
+        assertThat(toast.isPublished()).isTrue();
+        assertThat(toast.costPerPortion()).isEqualByComparingTo(new BigDecimal("1.00"));
+        assertThat(toast.getLines().getFirst().isRemovable()).isFalse();
+        assertThat(toast.getLines().getFirst().substituteCost().orElseThrow()).isEqualByComparingTo("0.72");
+        assertThat(toast.getLines().getLast().isRemovable()).isTrue();
     }
 
     private Dish avocadoToast() {
