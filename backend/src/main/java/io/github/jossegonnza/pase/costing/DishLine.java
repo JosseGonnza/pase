@@ -18,4 +18,8 @@ public class DishLine {
     public BigDecimal cost() {
         return component.costPerBaseUnit().multiply(quantity);
     }
+
+    public boolean isRemovable() {
+        return false;
+    }
 }

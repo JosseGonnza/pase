@@ -98,6 +98,13 @@ class DishTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void ingredientLinesAreRemovableByDefault() {
+        DishLine eggLine = new Dish("Fried egg", new BigDecimal("4.00")).addLine(egg, new BigDecimal("1"));
+
+        assertThat(eggLine.isRemovable()).isTrue();
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));

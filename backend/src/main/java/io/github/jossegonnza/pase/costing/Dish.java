@@ -29,8 +29,10 @@ public class Dish {
         this.targetFoodCost = targetFoodCost;
     }
 
-    public void addLine(Component component, BigDecimal quantity) {
-        lines.add(new DishLine(component, quantity));
+    public DishLine addLine(Component component, BigDecimal quantity) {
+        DishLine line = new DishLine(component, quantity);
+        lines.add(line);
+        return line;
     }
 
     public BigDecimal costPerPortion() {
