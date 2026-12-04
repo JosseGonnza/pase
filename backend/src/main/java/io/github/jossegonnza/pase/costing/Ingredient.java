@@ -10,14 +10,16 @@ public class Ingredient {
     private final BigDecimal packCount;
     private final BigDecimal packSize;
     private final BigDecimal purchasePrice;
+    private final BigDecimal yieldPercent;
 
     public Ingredient(String name, BaseUnit baseUnit, BigDecimal packCount, BigDecimal packSize,
-                      BigDecimal purchasePrice) {
+                      BigDecimal purchasePrice, BigDecimal yieldPercent) {
         this.name = name;
         this.baseUnit = baseUnit;
         this.packCount = packCount;
         this.packSize = packSize;
         this.purchasePrice = purchasePrice;
+        this.yieldPercent = yieldPercent;
     }
 
     public BigDecimal costPerBaseUnit() {
