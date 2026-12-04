@@ -1,6 +1,7 @@
 package io.github.jossegonnza.pase.auth;
 
 import io.github.jossegonnza.pase.support.ApiTest;
+import io.github.jossegonnza.pase.support.TestDatabase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -28,6 +29,16 @@ class AuthApiTest extends ApiTest {
                         .param("username", "Chef@Brunch.Club")
                         .param("password", "correct horse battery staple"))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void rejectsADisabledAccount() throws Exception {
+        TestDatabase.insertUser(jdbc, brunchClub, "former@brunch.club", "still knows it", false);
+
+        mvc.perform(post("/api/auth/login").with(csrf())
+                        .param("username", "former@brunch.club")
+                        .param("password", "still knows it"))
+                .andExpect(status().isUnauthorized());
     }
 
     @ParameterizedTest
