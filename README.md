@@ -33,7 +33,8 @@ Una receta, tres lectores: la cocina ve el coste real de cada plato, y la sala y
 - [x] Persistencia: entidades JPA, migraciones con Flyway y aislamiento entre restaurantes con `@TenantId`
 - [x] API pública de la carta: platos publicados por categoría, con los alérgenos de cada línea y sus alternativas, sin costes
 - [x] Inicio de sesión: cookie de sesión HttpOnly, protección CSRF y contraseñas con BCrypt. Cada petición trabaja solo con los datos del restaurante de la sesión
-- [ ] API privada de gestión
+- [x] API privada de gestión: ingredientes, elaboraciones, categorías, platos con su panel de márgenes y ajustes del restaurante
+- [x] Datos de demostración: dos restaurantes con su carta, con el perfil `demo`
 - [ ] Pantallas de gestión y carta pública
 - [ ] Despliegue
 
@@ -47,7 +48,7 @@ El núcleo del escandallo es Java puro, sin framework ni base de datos, así que
 
 | | |
 |---|---|
-| Backend | Java 21, Spring Boot 4.2, Spring Data JPA, Flyway, Maven |
+| Backend | Java 21, Spring Boot 4.2, Spring Security, Spring Data JPA, Flyway, Maven |
 | Base de datos | PostgreSQL 18 |
 | Tests | JUnit 5, AssertJ, Testcontainers |
 | Frontend (previsto) | Astro, TypeScript y Tailwind, servido por Spring desde el mismo origen |
@@ -64,5 +65,13 @@ cd backend
 ```
 
 Con la aplicación en marcha, la documentación de la API está en http://localhost:8080/swagger-ui/index.html.
+
+Para arrancarla con datos de demostración (Brunch Club y Menu House), con una contraseña elegida para las dos cuentas de prueba:
+
+```bash
+PASE_DEMO_PASSWORD='elige-una' ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+```
+
+Cuentas: `chef@brunch-club.example` y `cocina@menu-house.example`.
 
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:D7EF4A,100:4B2638&height=80&section=footer"/>
