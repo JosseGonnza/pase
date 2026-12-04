@@ -25,6 +25,9 @@ public class Preparation extends Component {
     }
 
     public void addLine(Component component, BigDecimal quantity) {
+        if (component == this) {
+            throw new IllegalArgumentException("A preparation cannot contain itself");
+        }
         lines.add(new PreparationLine(component, quantity));
     }
 
