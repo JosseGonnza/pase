@@ -161,6 +161,15 @@ class DishTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-60"})
+    void rejectsNonPositiveSubstituteQuantity(String substituteQuantity) {
+        DishLine breadLine = new Dish("Toast", new BigDecimal("3.00")).addLine(bread, new BigDecimal("80"));
+
+        assertThatThrownBy(() -> breadLine.setSubstitute(glutenFreeBread, new BigDecimal(substituteQuantity)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));
