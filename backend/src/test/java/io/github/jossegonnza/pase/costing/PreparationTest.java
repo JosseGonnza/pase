@@ -161,4 +161,14 @@ class PreparationTest {
                 new RecipeLine(oil, new BigDecimal("20")))))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void replacingTheLinesStillRejectsCycles() {
+        Preparation mayonnaise = new Preparation("Mayonnaise", BaseUnit.G, new BigDecimal("250"));
+        Preparation tunaMix = new Preparation("Tuna mix", BaseUnit.G, new BigDecimal("500"));
+        tunaMix.addLine(mayonnaise, new BigDecimal("100"));
+
+        assertThatThrownBy(() -> mayonnaise.replaceLines(List.of(new RecipeLine(tunaMix, new BigDecimal("50")))))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }
