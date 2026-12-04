@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class Dish {
 
@@ -39,6 +40,10 @@ public class Dish {
         return lines.stream()
                 .map(DishLine::cost)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public Set<Allergen> allergens() {
+        return Set.of();
     }
 
     public BigDecimal netPrice(RestaurantSettings settings) {

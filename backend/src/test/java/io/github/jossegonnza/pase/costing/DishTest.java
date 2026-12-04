@@ -188,6 +188,17 @@ class DishTest {
         assertThat(breadLine.substituteAllergens()).containsExactly(Allergen.EGGS);
     }
 
+    @Test
+    void dishAllergensComeFromItsLinesButNotFromSubstitutes() {
+        bread.addAllergen(Allergen.GLUTEN);
+        egg.addAllergen(Allergen.EGGS);
+        glutenFreeBread.addAllergen(Allergen.SOYBEANS);
+        Dish toast = avocadoToast();
+        toast.addLine(bread, new BigDecimal("10")).setSubstitute(glutenFreeBread, null);
+
+        assertThat(toast.allergens()).containsExactlyInAnyOrder(Allergen.GLUTEN, Allergen.EGGS);
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));
