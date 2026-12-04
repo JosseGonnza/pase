@@ -22,6 +22,7 @@ public class DishLine {
     }
 
     public void setRemovable(boolean removable) {
+        this.removable = removable;
     }
 
     public boolean isRemovable() {
