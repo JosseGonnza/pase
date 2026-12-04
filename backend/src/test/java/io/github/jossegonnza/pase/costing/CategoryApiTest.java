@@ -4,10 +4,15 @@ import com.jayway.jsonpath.JsonPath;
 import io.github.jossegonnza.pase.support.ApiTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.math.BigDecimal;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -15,6 +20,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class CategoryApiTest extends ApiTest {
+
+    @Autowired
+    private CategoryRepository categories;
+
+    @Autowired
+    private DishRepository dishes;
 
     @BeforeEach
     void createBrunchClub() {
@@ -84,6 +95,24 @@ class CategoryApiTest extends ApiTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"categoryIds\": [%d]}".formatted(toasts)))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deletingACategoryLeavesItsDishesWithoutOne() throws Exception {
+        long toasts = idOf(create("Toasts"));
+        long restaurant = jdbc.queryForObject("SELECT id FROM restaurants WHERE slug = 'brunch-club'", Long.class);
+        inRestaurant(restaurant, () -> {
+            Dish toast = new Dish("Avocado toast", new BigDecimal("12.10"));
+            toast.setCategory(categories.findById(toasts).orElseThrow());
+            return dishes.save(toast);
+        });
+
+        mvc.perform(delete("/api/categories/{id}", toasts).with(signedIn("chef@brunch.club", "brunch secret")))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/categories").session(signIn("chef@brunch.club", "brunch secret")))
+                .andExpect(jsonPath("$").isEmpty());
+        assertThat(jdbc.queryForObject("SELECT category_id FROM dishes WHERE name = 'Avocado toast'", Long.class)).isNull();
     }
 
     private ResultActions create(String name) throws Exception {
