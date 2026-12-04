@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 
 import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -160,6 +161,17 @@ class PreparationApiTest extends ApiTest {
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.costPerBaseUnit").value(0));
+    }
+
+    @Test
+    void archivesAPreparationInsteadOfDeletingIt() throws Exception {
+        long mayonnaise = idOf(createMayonnaise());
+
+        mvc.perform(delete("/api/preparations/{id}", mayonnaise).with(signedIn("chef@brunch.club", "brunch secret")))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/preparations").session(signIn("chef@brunch.club", "brunch secret")))
+                .andExpect(jsonPath("$").isEmpty());
     }
 
     private ResultActions createMayonnaise() throws Exception {
