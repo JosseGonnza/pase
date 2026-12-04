@@ -110,6 +110,58 @@ class PreparationApiTest extends ApiTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void refusesARecipeThatContainsItself() throws Exception {
+        long mayonnaise = idOf(createMayonnaise());
+        long tunaMix = idOf(mvc.perform(post("/api/preparations").with(signedIn("chef@brunch.club", "brunch secret"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"name": "Tuna mix", "baseUnit": "G", "yieldQuantity": 500,
+                         "lines": [{"componentId": %d, "quantity": 100}, {"componentId": %d, "quantity": 350}]}
+                        """.formatted(mayonnaise, tuna))));
+
+        mvc.perform(put("/api/preparations/{id}", mayonnaise).with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Mayonnaise", "baseUnit": "G", "yieldQuantity": 250,
+                                 "lines": [{"componentId": %d, "quantity": 10}]}
+                                """.formatted(tunaMix)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("A preparation cannot contain itself"));
+    }
+
+    @Test
+    void refusesIngredientsFromAnotherRestaurant() throws Exception {
+        mvc.perform(post("/api/preparations").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Lentil stew", "baseUnit": "G", "yieldQuantity": 3000,
+                                 "lines": [{"componentId": %d, "quantity": 500}]}
+                                """.formatted(lentils)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void refusesANameThatAnIngredientAlreadyHas() throws Exception {
+        mvc.perform(post("/api/preparations").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "egg", "baseUnit": "G", "yieldQuantity": 100, "lines": []}
+                                """))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void savesAnEmptyRecipeAsADraft() throws Exception {
+        mvc.perform(post("/api/preparations").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Romesco", "baseUnit": "G", "yieldQuantity": 600, "lines": []}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.costPerBaseUnit").value(0));
+    }
+
     private ResultActions createMayonnaise() throws Exception {
         return mvc.perform(post("/api/preparations").with(signedIn("chef@brunch.club", "brunch secret"))
                 .contentType(MediaType.APPLICATION_JSON)
