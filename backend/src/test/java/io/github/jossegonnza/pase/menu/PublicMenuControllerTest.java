@@ -18,6 +18,7 @@ import org.springframework.http.MediaType;
 
 import java.math.BigDecimal;
 
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -117,6 +118,12 @@ class PublicMenuControllerTest extends ApiTest {
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void leavesOutUnpublishedDishes() throws Exception {
+        mvc.perform(get("/api/public/restaurants/brunch-club/menu"))
+                .andExpect(jsonPath("$.sections[0].dishes[*].name", contains("Avocado toast")));
     }
 
     private Ingredient ingredient(String name, BaseUnit unit, String pricePerKiloOrUnit, Allergen... allergens) {
