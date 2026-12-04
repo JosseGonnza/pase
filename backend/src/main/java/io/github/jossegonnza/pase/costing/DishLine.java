@@ -77,6 +77,9 @@ public class DishLine {
         if (substitute != null && substitute.isSameAs(component)) {
             throw new IllegalArgumentException("A substitute must be a different component");
         }
+        if (substitute == null && substituteQuantity != null) {
+            throw new IllegalArgumentException("A substitute quantity needs a substitute");
+        }
         if (substituteQuantity != null && substituteQuantity.signum() <= 0) {
             throw new IllegalArgumentException("Substitute quantity must be greater than 0");
         }
