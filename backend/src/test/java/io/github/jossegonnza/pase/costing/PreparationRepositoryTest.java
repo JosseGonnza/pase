@@ -71,6 +71,19 @@ class PreparationRepositoryTest extends PersistenceTest {
         });
     }
 
+    @Test
+    void stillRejectsCyclesWhenTheNestedPreparationWasLoadedAsAProxy() {
+        inRestaurant(brunchClub, () -> {
+            Preparation tunaMix = preparations.findById(tunaMixId).orElseThrow();
+            tunaMix.costPerBaseUnit();
+            Preparation mayonnaise = preparations.findById(mayonnaiseId).orElseThrow();
+
+            assertThatThrownBy(() -> mayonnaise.addLine(tunaMix, new BigDecimal("10")))
+                    .isInstanceOf(IllegalArgumentException.class);
+            return null;
+        });
+    }
+
     private static Ingredient ingredient(String name, BaseUnit unit, String packCount, String packSize,
                                          String price, String yieldPercent) {
         return new Ingredient(name, unit, new BigDecimal(packCount), new BigDecimal(packSize),
