@@ -152,4 +152,16 @@ class IngredientTest {
 
         assertThat(salmon.costPerBaseUnit()).isEqualByComparingTo(new BigDecimal("0.01"));
     }
+
+    @Test
+    void rejectsChangingToAnEmptyPackOrAnImpossibleYield() {
+        Ingredient salmon = new Ingredient("Whole salmon", BaseUnit.G,
+                new BigDecimal("1"), new BigDecimal("4000"), new BigDecimal("48.00"), new BigDecimal("75"));
+
+        assertThatThrownBy(() -> salmon.changePack(BigDecimal.ZERO, new BigDecimal("3000")))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> salmon.changeYield(new BigDecimal("101")))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(salmon.costPerBaseUnit()).isEqualByComparingTo(new BigDecimal("0.016"));
+    }
 }
