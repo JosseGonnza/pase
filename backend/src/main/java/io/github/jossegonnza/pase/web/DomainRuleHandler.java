@@ -12,4 +12,9 @@ public class DomainRuleHandler {
     public ProblemDetail brokenRule(IllegalArgumentException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ProblemDetail impossibleNow(IllegalStateException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+    }
 }

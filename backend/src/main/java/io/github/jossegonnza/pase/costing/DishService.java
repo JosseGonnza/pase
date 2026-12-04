@@ -43,6 +43,17 @@ public class DishService {
         return DishView.of(dishes.save(dish), restaurant.settings());
     }
 
+    @Transactional
+    public DishView publish(long id, Publication publication) {
+        Dish dish = find(id);
+        if (publication.published()) {
+            dish.publish();
+        } else {
+            dish.unpublish();
+        }
+        return DishView.of(dish, restaurant.settings());
+    }
+
     private Dish find(long id) {
         return dishes.findById(id).orElseThrow(() -> new DishNotFoundException(id));
     }
