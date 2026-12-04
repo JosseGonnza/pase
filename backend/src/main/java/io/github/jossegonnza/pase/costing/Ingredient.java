@@ -1,6 +1,7 @@
 package io.github.jossegonnza.pase.costing;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 
 public class Ingredient {
 
@@ -20,6 +21,6 @@ public class Ingredient {
     }
 
     public BigDecimal costPerBaseUnit() {
-        return BigDecimal.ZERO;
+        return purchasePrice.divide(packCount.multiply(packSize), MathContext.DECIMAL64);
     }
 }
