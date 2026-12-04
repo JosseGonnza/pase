@@ -98,6 +98,18 @@ class PreparationApiTest extends ApiTest {
                 .andExpect(jsonPath("$.costPerBaseUnit").value(0.00375));
     }
 
+    @Test
+    void neverChangesTheBaseUnit() throws Exception {
+        long mayonnaise = idOf(createMayonnaise());
+
+        mvc.perform(put("/api/preparations/{id}", mayonnaise).with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Mayonnaise", "baseUnit": "ML", "yieldQuantity": 250, "lines": []}
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
     private ResultActions createMayonnaise() throws Exception {
         return mvc.perform(post("/api/preparations").with(signedIn("chef@brunch.club", "brunch secret"))
                 .contentType(MediaType.APPLICATION_JSON)
