@@ -1,6 +1,7 @@
 package io.github.jossegonnza.pase.costing;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +27,7 @@ public class Dish {
     }
 
     public BigDecimal netPrice(RestaurantSettings settings) {
-        return salePrice;
+        BigDecimal vatMultiplier = BigDecimal.ONE.add(settings.vatRate().movePointLeft(2));
+        return salePrice.divide(vatMultiplier, MathContext.DECIMAL64);
     }
 }
