@@ -46,6 +46,7 @@ public class Dish {
 
     private BigDecimal targetFoodCost;
     private boolean published;
+    private boolean archived;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
@@ -125,6 +126,15 @@ public class Dish {
 
     public void unpublish() {
         published = false;
+    }
+
+    public void archive() {
+        archived = true;
+        unpublish();
+    }
+
+    public boolean isArchived() {
+        return archived;
     }
 
     public boolean isPublished() {
