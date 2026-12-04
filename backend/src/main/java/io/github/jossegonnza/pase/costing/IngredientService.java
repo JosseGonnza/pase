@@ -40,7 +40,7 @@ public class IngredientService {
 
     @Transactional
     public PriceChangeResult changePrice(long id, PriceChange change) {
-        Ingredient ingredient = ingredients.findById(id).orElseThrow();
+        Ingredient ingredient = ingredients.findById(id).orElseThrow(() -> new ComponentNotFoundException(id));
         ingredient.changePurchasePrice(change.purchasePrice());
         RestaurantSettings settings = restaurants.findById(TenantContext.get()).orElseThrow().settings();
         List<DishImpact> affected = dishes.findAll(Sort.by("name")).stream()
