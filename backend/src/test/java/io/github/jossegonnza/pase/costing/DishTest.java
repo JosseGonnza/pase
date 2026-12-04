@@ -143,6 +143,16 @@ class DishTest {
                 .hasValueSatisfying(cost -> assertThat(cost).isEqualByComparingTo(new BigDecimal("0.96")));
     }
 
+    @Test
+    void substituteCostUsesItsOwnQuantityWhenGiven() {
+        DishLine breadLine = new Dish("Toast", new BigDecimal("3.00")).addLine(bread, new BigDecimal("80"));
+
+        breadLine.setSubstitute(glutenFreeBread, new BigDecimal("60"));
+
+        assertThat(breadLine.substituteCost())
+                .hasValueSatisfying(cost -> assertThat(cost).isEqualByComparingTo(new BigDecimal("0.72")));
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));
