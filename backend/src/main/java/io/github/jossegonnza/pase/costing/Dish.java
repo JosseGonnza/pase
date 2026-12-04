@@ -112,6 +112,10 @@ public class Dish {
         return Collections.unmodifiableList(lines);
     }
 
+    public boolean uses(Component component) {
+        return lines.stream().anyMatch(line -> line.uses(component));
+    }
+
     public BigDecimal costPerPortion() {
         return lines.stream()
                 .map(DishLine::cost)

@@ -54,6 +54,10 @@ public class DishLine {
         return Optional.ofNullable(substitute);
     }
 
+    public boolean uses(Component other) {
+        return component.isSameAs(other) || component.contains(other);
+    }
+
     public BigDecimal cost() {
         return component.costPerBaseUnit().multiply(quantity);
     }
