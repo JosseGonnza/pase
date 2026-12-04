@@ -30,6 +30,16 @@ class LoginThrottleTest extends ApiTest {
     }
 
     @Test
+    void keepsOtherAddressesOutOfTheBlock() throws Exception {
+        for (int attempt = 0; attempt < 5; attempt++) {
+            mvc.perform(login("chef@brunch.club", "guess " + attempt).with(from("203.0.113.8")));
+        }
+
+        mvc.perform(login("chef@brunch.club", PASSWORD).with(from("203.0.113.9")))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
     void doesNotCountTheStaffWhoSignInFromTheSameKitchen() throws Exception {
         for (int cook = 0; cook < 6; cook++) {
             mvc.perform(login("chef@brunch.club", PASSWORD).with(from("198.51.100.20")))
