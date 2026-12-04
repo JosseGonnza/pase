@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Entity
@@ -35,6 +36,7 @@ public class Dish {
     private Long restaurantId;
 
     private String name;
+    private String description;
     private BigDecimal salePrice;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
@@ -53,11 +55,27 @@ public class Dish {
     }
 
     public Dish(String name, BigDecimal salePrice) {
+        this.name = name;
+        changeSalePrice(salePrice);
+    }
+
+    public void rename(String name) {
+        this.name = name;
+    }
+
+    public void changeSalePrice(BigDecimal salePrice) {
         if (salePrice.signum() <= 0) {
             throw new IllegalArgumentException("Sale price must be greater than 0");
         }
-        this.name = name;
         this.salePrice = salePrice;
+    }
+
+    public void describe(String description) {
+        this.description = description;
+    }
+
+    public Optional<String> getDescription() {
+        return Optional.ofNullable(description);
     }
 
     public String getName() {
