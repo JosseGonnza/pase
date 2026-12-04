@@ -12,7 +12,9 @@ import jakarta.servlet.http.Cookie;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -45,13 +47,28 @@ public abstract class ApiTest {
         TestDatabase.insertUser(jdbc, restaurantId, email, password, true);
     }
 
+    private static final AtomicInteger CLIENTS = new AtomicInteger();
+
+    protected static RequestPostProcessor from(String address) {
+        return request -> {
+            request.setRemoteAddr(address);
+            return request;
+        };
+    }
+
     protected MockHttpServletRequestBuilder login(String email, String password) throws Exception {
         Cookie token = mvc.perform(get("/api/auth/csrf")).andReturn().getResponse().getCookie("XSRF-TOKEN");
         return post("/api/auth/login")
                 .cookie(token)
                 .header("X-XSRF-TOKEN", token.getValue())
                 .param("username", email)
-                .param("password", password);
+                .param("password", password)
+                .with(from(anotherClient()));
+    }
+
+    private static String anotherClient() {
+        int client = CLIENTS.incrementAndGet();
+        return "10.0." + client / 256 + "." + client % 256;
     }
 
     protected MockHttpSession signIn(String email, String password) throws Exception {
