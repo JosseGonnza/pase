@@ -49,6 +49,9 @@ public class Preparation extends Component {
     public void replaceLines(List<RecipeLine> recipe) {
         List<PreparationLine> replaced = new ArrayList<>();
         for (RecipeLine wanted : recipe) {
+            if (replaced.stream().anyMatch(line -> line.getComponent().isSameAs(wanted.component()))) {
+                throw new IllegalArgumentException("A component can appear only once in a recipe");
+            }
             PreparationLine line = lines.stream()
                     .filter(existing -> existing.getComponent().isSameAs(wanted.component()))
                     .findFirst()
