@@ -10,10 +10,15 @@ public class Dish {
     private final String name;
     private final BigDecimal salePrice;
     private final List<DishLine> lines = new ArrayList<>();
+    private BigDecimal targetFoodCost;
 
     public Dish(String name, BigDecimal salePrice) {
         this.name = name;
         this.salePrice = salePrice;
+    }
+
+    public void setTargetFoodCost(BigDecimal targetFoodCost) {
+        this.targetFoodCost = targetFoodCost;
     }
 
     public void addLine(Component component, BigDecimal quantity) {
