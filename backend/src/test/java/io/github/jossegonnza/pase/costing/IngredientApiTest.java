@@ -19,6 +19,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -148,5 +149,24 @@ class IngredientApiTest extends ApiTest {
                                  "yieldPercent": 65}
                                 """))
                 .andExpect(status().isCreated());
+    }
+
+    @Test
+    void editsEverythingButTheBaseUnit() throws Exception {
+        mvc.perform(put("/api/ingredients/{id}", idOf("Avocado")).with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Hass avocado", "emoji": "🥑", "baseUnit": "G", "purchaseFormat": "Box",
+                                 "packCount": 4, "packSize": 250, "purchasePrice": 8.00, "yieldPercent": 50,
+                                 "allergens": []}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Hass avocado"))
+                .andExpect(jsonPath("$.purchaseFormat").value("Box"))
+                .andExpect(jsonPath("$.costPerBaseUnit").value(0.016));
+    }
+
+    private long idOf(String name) {
+        return jdbc.queryForObject("SELECT id FROM components WHERE name = ?", Long.class, name);
     }
 }
