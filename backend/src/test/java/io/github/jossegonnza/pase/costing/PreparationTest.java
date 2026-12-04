@@ -5,6 +5,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -126,5 +127,26 @@ class PreparationTest {
         mayonnaise.addLine(sunflowerOil, new BigDecimal("200"));
         mayonnaise.addLine(egg, new BigDecimal("2"));
         return mayonnaise;
+    }
+
+    @Test
+    void replacingTheLinesChangesTheRecipe() {
+        Ingredient oil = new Ingredient("Sunflower oil", BaseUnit.ML,
+                new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("2.50"), new BigDecimal("100"));
+        Ingredient egg = new Ingredient("Egg", BaseUnit.UNIT,
+                new BigDecimal("30"), new BigDecimal("1"), new BigDecimal("7.50"), new BigDecimal("100"));
+        Ingredient lemon = new Ingredient("Lemon juice", BaseUnit.ML,
+                new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("4.00"), new BigDecimal("100"));
+        Preparation mayonnaise = new Preparation("Mayonnaise", BaseUnit.G, new BigDecimal("250"));
+        mayonnaise.addLine(oil, new BigDecimal("200"));
+        mayonnaise.addLine(egg, new BigDecimal("2"));
+
+        mayonnaise.replaceLines(List.of(
+                new RecipeLine(egg, new BigDecimal("1")),
+                new RecipeLine(oil, new BigDecimal("220")),
+                new RecipeLine(lemon, new BigDecimal("5"))));
+
+        assertThat(mayonnaise.getLines()).extracting(PreparationLine::getComponent).containsExactly(egg, oil, lemon);
+        assertThat(mayonnaise.costPerBaseUnit()).isEqualByComparingTo(new BigDecimal("0.00328"));
     }
 }
