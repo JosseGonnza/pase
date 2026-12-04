@@ -46,6 +46,14 @@ public class DishLine {
         this.removable = component.isRemovableByDefault();
     }
 
+    public Component getComponent() {
+        return component;
+    }
+
+    public Optional<Component> getSubstitute() {
+        return Optional.ofNullable(substitute);
+    }
+
     public BigDecimal cost() {
         return component.costPerBaseUnit().multiply(quantity);
     }

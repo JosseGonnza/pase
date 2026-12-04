@@ -45,6 +45,10 @@ public abstract class Component {
         return id;
     }
 
+    public String getName() {
+        return name;
+    }
+
     public boolean isSameAs(Component other) {
         return this == other || (id != null && id.equals(other.getId()));
     }

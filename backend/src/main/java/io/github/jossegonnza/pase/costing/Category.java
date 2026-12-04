@@ -19,6 +19,7 @@ public class Category {
     private Long restaurantId;
 
     private String name;
+    private int position;
 
     protected Category() {
     }
@@ -33,5 +34,9 @@ public class Category {
 
     public String getName() {
         return name;
+    }
+
+    public int getPosition() {
+        return position;
     }
 }

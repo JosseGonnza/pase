@@ -28,6 +28,10 @@ public class Restaurant {
         return id;
     }
 
+    public String getName() {
+        return name;
+    }
+
     public RestaurantSettings settings() {
         return new RestaurantSettings(vatRate, targetFoodCost);
     }

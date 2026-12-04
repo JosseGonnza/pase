@@ -60,6 +60,14 @@ public class Dish {
         this.salePrice = salePrice;
     }
 
+    public String getName() {
+        return name;
+    }
+
+    public BigDecimal getSalePrice() {
+        return salePrice;
+    }
+
     public Category getCategory() {
         return category;
     }
