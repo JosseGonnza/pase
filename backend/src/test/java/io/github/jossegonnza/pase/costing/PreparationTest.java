@@ -83,6 +83,14 @@ class PreparationTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void emptyPreparationCostsNothingAndHasNoAllergens() {
+        Preparation draft = new Preparation("Draft sauce", BaseUnit.ML, new BigDecimal("500"));
+
+        assertThat(draft.costPerBaseUnit()).isEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(draft.allergens()).isEmpty();
+    }
+
     private Preparation mayonnaise() {
         Preparation mayonnaise = new Preparation("Mayonnaise", BaseUnit.G, new BigDecimal("250"));
         mayonnaise.addLine(sunflowerOil, new BigDecimal("200"));
