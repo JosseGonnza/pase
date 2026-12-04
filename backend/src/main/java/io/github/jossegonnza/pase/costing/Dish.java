@@ -117,8 +117,21 @@ public class Dish {
     }
 
     public void clearLines() {
+        replaceLines(List.of());
+    }
+
+    public void replaceLines(List<DishRecipeLine> recipe) {
         lines.clear();
-        unpublish();
+        for (DishRecipeLine wanted : recipe) {
+            DishLine line = addLine(wanted.component(), wanted.quantity());
+            if (wanted.removable() != null) {
+                line.setRemovable(wanted.removable());
+            }
+            line.setSubstitute(wanted.substitute(), wanted.substituteQuantity());
+        }
+        if (lines.isEmpty()) {
+            unpublish();
+        }
     }
 
     public void publish() {
