@@ -46,6 +46,10 @@ public class Dish {
         published = true;
     }
 
+    public void unpublish() {
+        published = false;
+    }
+
     public boolean isPublished() {
         return published;
     }

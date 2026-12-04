@@ -207,6 +207,17 @@ class DishTest {
                 .isInstanceOf(IllegalStateException.class);
     }
 
+    @Test
+    void publishesAndUnpublishesADishWithLines() {
+        Dish toast = avocadoToast();
+
+        toast.publish();
+        assertThat(toast.isPublished()).isTrue();
+
+        toast.unpublish();
+        assertThat(toast.isPublished()).isFalse();
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));
