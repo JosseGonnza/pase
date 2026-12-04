@@ -37,6 +37,21 @@ public class PreparationLine {
         this.quantity = quantity;
     }
 
+    public Component getComponent() {
+        return component;
+    }
+
+    public BigDecimal getQuantity() {
+        return quantity;
+    }
+
+    void changeQuantity(BigDecimal quantity) {
+        if (quantity.signum() <= 0) {
+            throw new IllegalArgumentException("Line quantity must be greater than 0");
+        }
+        this.quantity = quantity;
+    }
+
     public BigDecimal cost() {
         return component.costPerBaseUnit().multiply(quantity);
     }

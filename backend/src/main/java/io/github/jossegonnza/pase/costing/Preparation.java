@@ -43,10 +43,32 @@ public class Preparation extends Component {
     }
 
     public void addLine(Component component, BigDecimal quantity) {
+        lines.add(newLine(component, quantity));
+    }
+
+    public void replaceLines(List<RecipeLine> recipe) {
+        List<PreparationLine> replaced = new ArrayList<>();
+        for (RecipeLine wanted : recipe) {
+            PreparationLine line = lines.stream()
+                    .filter(existing -> existing.getComponent().isSameAs(wanted.component()))
+                    .findFirst()
+                    .orElseGet(() -> newLine(wanted.component(), wanted.quantity()));
+            line.changeQuantity(wanted.quantity());
+            replaced.add(line);
+        }
+        lines.clear();
+        lines.addAll(replaced);
+    }
+
+    public List<PreparationLine> getLines() {
+        return Collections.unmodifiableList(lines);
+    }
+
+    private PreparationLine newLine(Component component, BigDecimal quantity) {
         if (component.isSameAs(this) || component.contains(this)) {
             throw new IllegalArgumentException("A preparation cannot contain itself");
         }
-        lines.add(new PreparationLine(component, quantity));
+        return new PreparationLine(component, quantity);
     }
 
     @Override
