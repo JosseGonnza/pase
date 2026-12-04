@@ -141,4 +141,15 @@ class IngredientTest {
 
         assertThat(onion.getEmoji()).isEmpty();
     }
+
+    @Test
+    void changingThePackAndTheYieldChangesTheCost() {
+        Ingredient salmon = new Ingredient("Whole salmon", BaseUnit.G,
+                new BigDecimal("1"), new BigDecimal("4000"), new BigDecimal("48.00"), new BigDecimal("75"));
+
+        salmon.changePack(new BigDecimal("2"), new BigDecimal("3000"));
+        salmon.changeYield(new BigDecimal("80"));
+
+        assertThat(salmon.costPerBaseUnit()).isEqualByComparingTo(new BigDecimal("0.01"));
+    }
 }
