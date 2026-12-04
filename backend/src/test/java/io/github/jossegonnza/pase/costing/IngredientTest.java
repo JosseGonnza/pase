@@ -120,4 +120,14 @@ class IngredientTest {
 
         assertThat(onion.getEmoji()).contains("🧅");
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"🍔", "🫘", "onion", ""})
+    void onlyAcceptsEmojisFromTheClosedList(String emoji) {
+        Ingredient onion = new Ingredient("Red onion", BaseUnit.G,
+                new BigDecimal("1"), new BigDecimal("1000"), new BigDecimal("2.00"), new BigDecimal("80"));
+
+        assertThatThrownBy(() -> onion.chooseEmoji(emoji))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }
