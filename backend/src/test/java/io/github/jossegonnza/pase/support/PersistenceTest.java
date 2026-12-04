@@ -1,6 +1,7 @@
 package io.github.jossegonnza.pase.support;
 
 import io.github.jossegonnza.pase.TestcontainersConfiguration;
+import io.github.jossegonnza.pase.tenancy.RestaurantTenantResolver;
 import io.github.jossegonnza.pase.tenancy.TenantContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +15,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.util.function.Supplier;
 
 @DataJpaTest
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, RestaurantTenantResolver.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 public abstract class PersistenceTest {
 

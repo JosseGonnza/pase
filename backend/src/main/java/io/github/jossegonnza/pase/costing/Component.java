@@ -1,12 +1,36 @@
 package io.github.jossegonnza.pase.costing;
 
+import jakarta.persistence.DiscriminatorColumn;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.Table;
+import org.hibernate.annotations.TenantId;
+
 import java.math.BigDecimal;
 import java.util.Set;
 
+@Entity
+@Table(name = "components")
+@Inheritance(strategy = InheritanceType.JOINED)
+@DiscriminatorColumn(name = "type")
 public abstract class Component {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @TenantId
+    private Long restaurantId;
+
     private String name;
+
+    @Enumerated(EnumType.STRING)
     private BaseUnit baseUnit;
 
     protected Component() {

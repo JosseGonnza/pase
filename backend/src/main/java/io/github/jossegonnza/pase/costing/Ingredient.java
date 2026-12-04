@@ -1,11 +1,24 @@
 package io.github.jossegonnza.pase.costing;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
+@Entity
+@Table(name = "ingredients")
+@DiscriminatorValue("INGREDIENT")
 public class Ingredient extends Component {
 
     private static final BigDecimal HUNDRED = new BigDecimal("100");
@@ -14,6 +27,11 @@ public class Ingredient extends Component {
     private BigDecimal packSize;
     private BigDecimal purchasePrice;
     private BigDecimal yieldPercent;
+
+    @ElementCollection
+    @CollectionTable(name = "ingredient_allergens", joinColumns = @JoinColumn(name = "ingredient_id"))
+    @Column(name = "allergen")
+    @Enumerated(EnumType.STRING)
     private Set<Allergen> allergens = EnumSet.noneOf(Allergen.class);
 
     protected Ingredient() {
