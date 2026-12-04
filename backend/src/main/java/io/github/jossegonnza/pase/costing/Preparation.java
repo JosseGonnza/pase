@@ -1,5 +1,13 @@
 package io.github.jossegonnza.pase.costing;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.ArrayList;
@@ -8,9 +16,16 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
+@Entity
+@Table(name = "preparations")
+@DiscriminatorValue("PREPARATION")
 public class Preparation extends Component {
 
     private BigDecimal yieldQuantity;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "preparation_id", nullable = false)
+    @OrderColumn(name = "position")
     private List<PreparationLine> lines = new ArrayList<>();
 
     protected Preparation() {
