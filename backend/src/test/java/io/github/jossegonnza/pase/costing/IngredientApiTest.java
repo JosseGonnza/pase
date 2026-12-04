@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.math.BigDecimal;
 
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -45,5 +46,14 @@ class IngredientApiTest extends ApiTest {
     private static Ingredient ingredient(String name, String pricePerKilo) {
         return new Ingredient(name, BaseUnit.G, BigDecimal.ONE, new BigDecimal("1000"),
                 new BigDecimal(pricePerKilo), new BigDecimal("100"));
+    }
+
+    @Test
+    void offersTheClosedListOfEmojisByFamily() throws Exception {
+        mvc.perform(get("/api/ingredients/emojis").session(signIn("chef@brunch.club", "brunch secret")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].family").value("VEGETABLES"))
+                .andExpect(jsonPath("$[0].emojis", hasItem("🧅")))
+                .andExpect(jsonPath("$[*].family", hasItem("FISH_SEAFOOD")));
     }
 }
