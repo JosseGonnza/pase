@@ -26,7 +26,7 @@ public class IngredientService {
 
     @Transactional(readOnly = true)
     public List<IngredientSummary> list() {
-        return ingredients.findAll(Sort.by("name")).stream().map(IngredientSummary::from).toList();
+        return ingredients.findByArchivedFalse(Sort.by("name")).stream().map(IngredientSummary::from).toList();
     }
 
     @Transactional
@@ -58,6 +58,11 @@ public class IngredientService {
                 .map(dish -> DishImpact.of(dish, settings))
                 .toList();
         return new PriceChangeResult(IngredientSummary.from(ingredient), affected);
+    }
+
+    @Transactional
+    public void archive(long id) {
+        find(id).archive();
     }
 
     private Ingredient find(long id) {

@@ -33,6 +33,8 @@ public abstract class Component {
     @Enumerated(EnumType.STRING)
     private BaseUnit baseUnit;
 
+    private boolean archived;
+
     protected Component() {
     }
 
@@ -55,6 +57,14 @@ public abstract class Component {
 
     public BaseUnit getBaseUnit() {
         return baseUnit;
+    }
+
+    public void archive() {
+        archived = true;
+    }
+
+    public boolean isArchived() {
+        return archived;
     }
 
     public boolean isSameAs(Component other) {
