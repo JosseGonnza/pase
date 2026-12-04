@@ -199,6 +199,14 @@ class DishTest {
         assertThat(toast.allergens()).containsExactlyInAnyOrder(Allergen.GLUTEN, Allergen.EGGS);
     }
 
+    @Test
+    void rejectsPublishingADishWithoutLines() {
+        Dish emptyDish = new Dish("Empty plate", new BigDecimal("5.00"));
+
+        assertThatThrownBy(emptyDish::publish)
+                .isInstanceOf(IllegalStateException.class);
+    }
+
     private Dish avocadoToast() {
         Dish toast = new Dish("Avocado toast with egg and bacon", new BigDecimal("12.10"));
         toast.addLine(bread, new BigDecimal("80"));

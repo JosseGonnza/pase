@@ -16,6 +16,7 @@ public class Dish {
     private final BigDecimal salePrice;
     private final List<DishLine> lines = new ArrayList<>();
     private BigDecimal targetFoodCost;
+    private boolean published;
 
     public Dish(String name, BigDecimal salePrice) {
         if (salePrice.signum() <= 0) {
@@ -36,6 +37,14 @@ public class Dish {
         DishLine line = new DishLine(component, quantity);
         lines.add(line);
         return line;
+    }
+
+    public void publish() {
+        published = true;
+    }
+
+    public boolean isPublished() {
+        return published;
     }
 
     public BigDecimal costPerPortion() {
