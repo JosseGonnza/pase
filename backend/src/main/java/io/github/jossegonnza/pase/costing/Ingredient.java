@@ -16,6 +16,9 @@ public class Ingredient {
 
     public Ingredient(String name, BaseUnit baseUnit, BigDecimal packCount, BigDecimal packSize,
                       BigDecimal purchasePrice, BigDecimal yieldPercent) {
+        if (packCount.signum() <= 0 || packSize.signum() <= 0) {
+            throw new IllegalArgumentException("Pack count and pack size must be greater than 0");
+        }
         if (yieldPercent.signum() <= 0 || yieldPercent.compareTo(HUNDRED) > 0) {
             throw new IllegalArgumentException("Yield must be greater than 0 and at most 100");
         }
