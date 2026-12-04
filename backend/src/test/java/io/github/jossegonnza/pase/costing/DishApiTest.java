@@ -183,6 +183,53 @@ class DishApiTest extends ApiTest {
                 .andExpect(jsonPath("$.sections").isEmpty());
     }
 
+    @Test
+    void keepsEveryRestaurantInItsOwnKitchen() throws Exception {
+        long avocadoToast = idOf(createAvocadoToast());
+
+        mvc.perform(post("/api/dishes").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Borrowed stew", "salePrice": 9.00,
+                                 "lines": [{"componentId": %d, "quantity": 300}]}
+                                """.formatted(lentils)))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/dishes").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Toast in the wrong menu", "salePrice": 9.00, "categoryId": %d, "lines": []}
+                                """.formatted(stews)))
+                .andExpect(status().isBadRequest());
+
+        long menuHouse = jdbc.queryForObject("SELECT id FROM restaurants WHERE slug = 'menu-house'", Long.class);
+        insertUser(menuHouse, "cook@menu.house", "menu secret");
+        mvc.perform(get("/api/dishes/{id}", avocadoToast).session(signIn("cook@menu.house", "menu secret")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void neverLetsAPreparationBeLeftOut() throws Exception {
+        mvc.perform(post("/api/dishes").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Egg mayo toast", "salePrice": 6.60,
+                                 "lines": [{"componentId": %d, "quantity": 80},
+                                           {"componentId": %d, "quantity": 40, "removable": true}]}
+                                """.formatted(bread, mayonnaise)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void refusesASubstituteQuantityWithoutASubstitute() throws Exception {
+        mvc.perform(post("/api/dishes").with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Plain toast", "salePrice": 3.30,
+                                 "lines": [{"componentId": %d, "quantity": 80, "substituteQuantity": 60}]}
+                                """.formatted(bread)))
+                .andExpect(status().isBadRequest());
+    }
+
     private ResultActions publish(long dish, boolean published) throws Exception {
         return mvc.perform(put("/api/dishes/{id}/published", dish).with(signedIn("chef@brunch.club", "brunch secret"))
                 .contentType(MediaType.APPLICATION_JSON)
