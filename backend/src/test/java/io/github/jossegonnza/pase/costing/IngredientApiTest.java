@@ -14,9 +14,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -206,5 +208,15 @@ class IngredientApiTest extends ApiTest {
                                  "yieldPercent": 100}
                                 """))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void archivesAnIngredientInsteadOfDeletingIt() throws Exception {
+        mvc.perform(delete("/api/ingredients/{id}", idOf("Avocado")).with(signedIn("chef@brunch.club", "brunch secret")))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/ingredients").session(signIn("chef@brunch.club", "brunch secret")))
+                .andExpect(jsonPath("$[*].name", contains("Sourdough bread")));
+        assertThat(jdbc.queryForObject("SELECT archived FROM components WHERE name = 'Avocado'", Boolean.class)).isTrue();
     }
 }
