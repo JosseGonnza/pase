@@ -17,6 +17,8 @@ public abstract class Component {
 
     public abstract Set<Allergen> allergens();
 
+    public abstract boolean isRemovableByDefault();
+
     public boolean contains(Component other) {
         return false;
     }

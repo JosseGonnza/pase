@@ -40,6 +40,11 @@ public class Preparation extends Component {
     }
 
     @Override
+    public boolean isRemovableByDefault() {
+        return false;
+    }
+
+    @Override
     public boolean contains(Component other) {
         return lines.stream().anyMatch(line -> line.contains(other));
     }

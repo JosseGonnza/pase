@@ -40,6 +40,11 @@ public class Ingredient extends Component {
         return purchasePrice.divide(usableQuantity, MathContext.DECIMAL64);
     }
 
+    @Override
+    public boolean isRemovableByDefault() {
+        return true;
+    }
+
     public void addAllergen(Allergen allergen) {
         allergens.add(allergen);
     }
