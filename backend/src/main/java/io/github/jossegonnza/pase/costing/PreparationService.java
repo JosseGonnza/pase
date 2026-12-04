@@ -56,6 +56,11 @@ public class PreparationService {
         return PreparationView.from(preparation);
     }
 
+    @Transactional
+    public void archive(long id) {
+        find(id).archive();
+    }
+
     private Preparation find(long id) {
         return preparations.findById(id).orElseThrow(() -> new ComponentNotFoundException(id));
     }
