@@ -78,6 +78,9 @@ public class Ingredient extends Component {
     }
 
     public void chooseEmoji(String emoji) {
+        if (!EmojiFamily.isAllowed(emoji)) {
+            throw new IllegalArgumentException("Choose an emoji from the list");
+        }
         this.emoji = emoji;
     }
 
