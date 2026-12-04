@@ -196,4 +196,15 @@ class IngredientApiTest extends ApiTest {
                         .content(avocado.formatted("AVOCADO")))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void cannotEditTheIngredientsOfAnotherRestaurant() throws Exception {
+        mvc.perform(put("/api/ingredients/{id}", idOf("Lentils")).with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Stolen lentils", "baseUnit": "G", "packSize": 1000, "purchasePrice": 0.01,
+                                 "yieldPercent": 100}
+                                """))
+                .andExpect(status().isNotFound());
+    }
 }
