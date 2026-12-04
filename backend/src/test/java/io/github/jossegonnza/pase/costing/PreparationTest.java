@@ -99,6 +99,16 @@ class PreparationTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void rejectsContainingAPreparationThatAlreadyContainsIt() {
+        Preparation mayonnaise = mayonnaise();
+        Preparation tunaMix = new Preparation("Tuna mix", BaseUnit.G, new BigDecimal("500"));
+        tunaMix.addLine(mayonnaise, new BigDecimal("100"));
+
+        assertThatThrownBy(() -> mayonnaise.addLine(tunaMix, new BigDecimal("10")))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private Preparation mayonnaise() {
         Preparation mayonnaise = new Preparation("Mayonnaise", BaseUnit.G, new BigDecimal("250"));
         mayonnaise.addLine(sunflowerOil, new BigDecimal("200"));
