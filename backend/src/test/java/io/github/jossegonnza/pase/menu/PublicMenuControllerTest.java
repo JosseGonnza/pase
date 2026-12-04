@@ -126,6 +126,14 @@ class PublicMenuControllerTest extends ApiTest {
                 .andExpect(jsonPath("$.sections[0].dishes[*].name", contains("Avocado toast")));
     }
 
+    @Test
+    void showsOnlyTheDishesOfTheRequestedRestaurant() throws Exception {
+        mvc.perform(get("/api/public/restaurants/menu-house/menu"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.restaurant").value("Menu House"))
+                .andExpect(jsonPath("$.sections[*].dishes[*].name", contains("Lentil stew")));
+    }
+
     private Ingredient ingredient(String name, BaseUnit unit, String pricePerKiloOrUnit, Allergen... allergens) {
         String packSize = unit == BaseUnit.UNIT ? "1" : "1000";
         Ingredient ingredient = new Ingredient(name, unit, BigDecimal.ONE, new BigDecimal(packSize),
