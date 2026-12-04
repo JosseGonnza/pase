@@ -22,6 +22,14 @@ class AuthApiTest extends ApiTest {
         insertUser(brunchClub, "chef@brunch.club", "correct horse battery staple");
     }
 
+    @Test
+    void ignoresTheCaseOfTheEmail() throws Exception {
+        mvc.perform(post("/api/auth/login").with(csrf())
+                        .param("username", "Chef@Brunch.Club")
+                        .param("password", "correct horse battery staple"))
+                .andExpect(status().isNoContent());
+    }
+
     @ParameterizedTest
     @CsvSource({
             "chef@brunch.club, wrong password",
