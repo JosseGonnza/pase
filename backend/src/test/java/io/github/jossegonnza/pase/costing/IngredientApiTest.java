@@ -180,4 +180,20 @@ class IngredientApiTest extends ApiTest {
                                 """))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void refusesToTakeTheNameOfAnotherIngredientButKeepsItsOwn() throws Exception {
+        String avocado = """
+                {"name": "%s", "baseUnit": "G", "packSize": 1000, "purchasePrice": 6.00, "yieldPercent": 60}
+                """;
+        mvc.perform(put("/api/ingredients/{id}", idOf("Avocado")).with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(avocado.formatted("Sourdough Bread")))
+                .andExpect(status().isConflict());
+
+        mvc.perform(put("/api/ingredients/{id}", idOf("Avocado")).with(signedIn("chef@brunch.club", "brunch secret"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(avocado.formatted("AVOCADO")))
+                .andExpect(status().isOk());
+    }
 }
