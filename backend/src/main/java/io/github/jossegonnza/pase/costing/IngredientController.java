@@ -1,5 +1,6 @@
 package io.github.jossegonnza.pase.costing;
 
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,7 +27,7 @@ public class IngredientController {
     }
 
     @PostMapping
-    public ResponseEntity<IngredientSummary> create(@RequestBody NewIngredient request) {
+    public ResponseEntity<IngredientSummary> create(@Valid @RequestBody NewIngredient request) {
         IngredientSummary created = ingredients.create(request);
         return ResponseEntity
                 .created(ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").build(created.id()))
