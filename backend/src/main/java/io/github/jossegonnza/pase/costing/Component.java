@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.TenantId;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 import java.util.Set;
 
 @Entity
@@ -57,6 +58,10 @@ public abstract class Component {
 
     public BaseUnit getBaseUnit() {
         return baseUnit;
+    }
+
+    public Optional<String> getEmoji() {
+        return Optional.empty();
     }
 
     public void archive() {

@@ -125,6 +125,7 @@ public class Ingredient extends Component {
         this.emoji = null;
     }
 
+    @Override
     public Optional<String> getEmoji() {
         return Optional.ofNullable(emoji);
     }
