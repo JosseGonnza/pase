@@ -41,6 +41,9 @@ public class IngredientService {
     @Transactional
     public IngredientSummary update(long id, IngredientForm form) {
         Ingredient ingredient = find(id);
+        if (components.existsByNameIgnoreCaseAndIdNot(form.name().strip(), id)) {
+            throw new DuplicateNameException(form.name().strip());
+        }
         form.applyTo(ingredient);
         return IngredientSummary.from(ingredient);
     }
