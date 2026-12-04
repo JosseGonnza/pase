@@ -8,6 +8,9 @@ public class DishLine {
     private final BigDecimal quantity;
 
     public DishLine(Component component, BigDecimal quantity) {
+        if (quantity.signum() <= 0) {
+            throw new IllegalArgumentException("Line quantity must be greater than 0");
+        }
         this.component = component;
         this.quantity = quantity;
     }
