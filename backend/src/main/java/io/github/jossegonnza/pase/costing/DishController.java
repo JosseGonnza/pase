@@ -33,6 +33,11 @@ public class DishController {
         return dishes.show(id);
     }
 
+    @PutMapping("/{id}")
+    public DishView update(@PathVariable long id, @Valid @RequestBody DishForm form) {
+        return dishes.update(id, form);
+    }
+
     @PutMapping("/{id}/published")
     public DishView publish(@PathVariable long id, @Valid @RequestBody Publication publication) {
         return dishes.publish(id, publication);

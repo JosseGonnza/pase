@@ -44,6 +44,15 @@ public class DishService {
     }
 
     @Transactional
+    public DishView update(long id, DishForm form) {
+        Dish dish = find(id);
+        dish.rename(form.name().strip());
+        dish.changeSalePrice(form.salePrice());
+        fill(dish, form);
+        return DishView.of(dish, restaurant.settings());
+    }
+
+    @Transactional
     public DishView publish(long id, Publication publication) {
         Dish dish = find(id);
         if (publication.published()) {
