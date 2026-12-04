@@ -109,6 +109,18 @@ class PreparationTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void rejectsCyclesAtAnyDepth() {
+        Preparation base = new Preparation("Base", BaseUnit.G, new BigDecimal("100"));
+        Preparation middle = new Preparation("Middle", BaseUnit.G, new BigDecimal("100"));
+        Preparation top = new Preparation("Top", BaseUnit.G, new BigDecimal("100"));
+        middle.addLine(base, new BigDecimal("50"));
+        top.addLine(middle, new BigDecimal("50"));
+
+        assertThatThrownBy(() -> base.addLine(top, new BigDecimal("10")))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private Preparation mayonnaise() {
         Preparation mayonnaise = new Preparation("Mayonnaise", BaseUnit.G, new BigDecimal("250"));
         mayonnaise.addLine(sunflowerOil, new BigDecimal("200"));
